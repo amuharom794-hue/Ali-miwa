@@ -1,4 +1,4 @@
-const CACHE = 'miwa-ali-v3';
+const CACHE = 'miwa-ali-v4';
 const ASSETS = [
   './',
   './index.html',
