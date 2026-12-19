@@ -1680,21 +1680,9 @@
                 img.onload = () => {
                     const x = isGrid ? (pad + (i % 2) * (imgW + gap)) : pad;
                     const y = isGrid ? (headerH + pad + Math.floor(i / 2) * (imgH + gap)) : (headerH + pad + i * (imgH + gap));
-                    const scale = Math.min(imgW / img.naturalWidth, imgH / img.naturalHeight);
-                    const drawW = img.naturalWidth * scale;
-                    const drawH = img.naturalHeight * scale;
                     ctx.fillStyle = isDarkFilm ? '#16171C' : state.pbTheme === 'midnight' ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.72)';
                     ctx.fillRect(x - 6, y - 6, imgW + 12, imgH + 12);
-                    if (isCuteTemplate) {
-                        ctx.save();
-                        ctx.beginPath();
-                        ctx.roundRect(x, y, imgW, imgH, 20);
-                        ctx.clip();
-                        ctx.drawImage(img, x + (imgW - drawW) / 2, y + (imgH - drawH) / 2, drawW, drawH);
-                        ctx.restore();
-                    } else {
-                        ctx.drawImage(img, x + (imgW - drawW) / 2, y + (imgH - drawH) / 2, drawW, drawH);
-                    }
+                    drawPbPhotoInFrame(ctx, img, x, y, imgW, imgH, isCuteTemplate ? 20 : 0);
                     ctx.strokeStyle = t.accent;
                     ctx.lineWidth = isCuteTemplate ? 5 : 3;
                     if (isCuteTemplate) {
@@ -1755,6 +1743,34 @@
                 };
                 img.src = src;
             });
+        }
+
+        function drawPbPhotoInFrame(ctx, image, x, y, width, height, radius = 0) {
+            const sourceWidth = image.naturalWidth;
+            const sourceHeight = image.naturalHeight;
+            const sourceRatio = sourceWidth / sourceHeight;
+            const frameRatio = width / height;
+            let sourceX = 0;
+            let sourceY = 0;
+            let cropWidth = sourceWidth;
+            let cropHeight = sourceHeight;
+
+            if (sourceRatio > frameRatio) {
+                cropWidth = sourceHeight * frameRatio;
+                sourceX = (sourceWidth - cropWidth) / 2;
+            } else if (sourceRatio < frameRatio) {
+                cropHeight = sourceWidth / frameRatio;
+                sourceY = (sourceHeight - cropHeight) / 2;
+            }
+
+            ctx.save();
+            if (radius > 0) {
+                ctx.beginPath();
+                ctx.roundRect(x, y, width, height, radius);
+                ctx.clip();
+            }
+            ctx.drawImage(image, sourceX, sourceY, cropWidth, cropHeight, x, y, width, height);
+            ctx.restore();
         }
 
         function initPbEditor() {
