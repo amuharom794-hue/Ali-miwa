@@ -1254,6 +1254,26 @@
         }
 
         function getPbTemplatePreview(template) {
+            if (template.id === 'ali-miwa-kawaii') {
+                const slots = [34, 68, 102, 136].map((y, index) => `
+                    <rect x="17" y="${y}" width="126" height="27" rx="6" fill="#FFF" stroke="#9D7073" stroke-width="1.5"/>
+                    <rect x="20" y="${y + 3}" width="120" height="21" rx="4" fill="none" stroke="#E8A6B8" stroke-width="1" stroke-dasharray="3 3"/>
+                    <text x="${index % 2 ? 136 : 24}" y="${y + 8}" font-size="5" fill="#B56F7D">${index % 2 ? '♡' : '✿'}</text>
+                `).join('');
+                const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 190">
+                    <rect width="160" height="190" rx="12" fill="#FFF0EE"/>
+                    <path d="M25 14 Q80 1 135 14 L130 29 Q80 36 30 29Z" fill="#FFF9DF" stroke="#9D7073" stroke-width="1.5"/>
+                    <text x="80" y="21" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" font-weight="bold" fill="#A86070">ALI &amp; MIWA</text>
+                    <text x="80" y="32" text-anchor="middle" font-family="Arial,sans-serif" font-size="6" font-weight="bold" fill="#A86070">♡ PHOTOBOOTH ♡</text>
+                    <text x="80" y="41" text-anchor="middle" font-family="Georgia,serif" font-size="6" fill="#8D6266">OUR HAPPY DAYS</text>
+                    <text x="13" y="48" font-size="10">☁</text><text x="139" y="57" font-size="9">✦</text>
+                    ${slots}
+                    <path d="M29 174h102v10H29z" fill="#FFF9DF" stroke="#9D7073" stroke-width="1"/>
+                    <text x="80" y="181" text-anchor="middle" font-family="Arial,sans-serif" font-size="6" font-weight="bold" fill="#8D6266">ALI &amp; MIWA  ♥  MEMORIES</text>
+                    <text x="18" y="92" font-size="9">🌸</text><text x="137" y="127" font-size="9">🎀</text>
+                </svg>`;
+                return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+            }
             const isGrid = state.pbLayout === '2x2';
             const count = state.pbLayout === '1x3' ? 3 : 4;
             const cells = Array.from({ length: count }, (_, index) => {
@@ -1348,7 +1368,8 @@
                                         { id: 'midnight', label: 'Midnight Romance', paper: '#46212C', paperEnd: '#2D171E', frame: '#2D171E', photoStart: '#755064', photoEnd: '#30233F', accent: '#D4A373', text: '#FDF8F5', motif: '☾' },
                                         { id: 'kawaii', label: 'Kawaii Garden', paper: '#E9DDFB', paperEnd: '#DCCBF3', frame: '#FFF7FC', photoStart: '#F8C7DF', photoEnd: '#BBA9E6', accent: '#B777AF', text: '#70466F', motif: '♡' },
                                         { id: 'cotton-candy', label: 'Cotton Candy', paper: '#EAF8FF', paperEnd: '#FDE6F2', frame: '#FFF9FC', photoStart: '#A9DDF0', photoEnd: '#F2BBD9', accent: '#7C91B5', text: '#4C648C', motif: '☁' },
-                                        { id: 'flower-garden', label: 'Flower Garden', paper: '#F1F7E9', paperEnd: '#FBE8E2', frame: '#FFFCF5', photoStart: '#BED4A7', photoEnd: '#E9BBAA', accent: '#82956B', text: '#526B4D', motif: '✿' }
+                                        { id: 'flower-garden', label: 'Flower Garden', paper: '#F1F7E9', paperEnd: '#FBE8E2', frame: '#FFFCF5', photoStart: '#BED4A7', photoEnd: '#E9BBAA', accent: '#82956B', text: '#526B4D', motif: '✿' },
+                                        { id: 'ali-miwa-kawaii', label: 'Ali & Miwa Cute', paper: '#FFF0EE', paperEnd: '#FCE4E5', frame: '#FFFDFC', photoStart: '#F8D8DE', photoEnd: '#F4E6D1', accent: '#E8A6B8', text: '#8D6266', motif: '♡' }
                                     ].map(t => `
                                         <button onclick="setPbOption('pbTheme', '${t.id}')" aria-pressed="${state.pbTheme === t.id}" class="rounded-2xl p-2 text-left border transition-all ${state.pbTheme === t.id ? 'bg-blushBg/70 border-roseAccent ring-1 ring-roseAccent/30' : 'bg-white/80 border-roseAccent/15 hover:border-roseAccent/40'}" style="width:100%;padding:8px;border-radius:16px;text-align:left;background:${state.pbTheme === t.id ? '#FFF0F3' : '#FFFFFF'};border:1px solid ${state.pbTheme === t.id ? '#C85A72' : 'rgba(200,90,114,.18)'}">
                                             <img src="${getPbTemplatePreview(t)}" alt="Pratinjau template ${t.label}" class="h-28 w-full rounded-xl object-contain">
@@ -1446,6 +1467,10 @@
         }
 
         function setPbOption(key, value) {
+            if (key === 'pbTheme' && value === 'ali-miwa-kawaii' && state.pbLayout !== '1x4') {
+                state.pbLayout = '1x4';
+                state.pbShots = [];
+            }
             state[key] = value;
             if (key === 'pbLayout') state.pbShots = [];
             renderCurrentTab();
@@ -1539,9 +1564,11 @@
                 midnight: { bg1: '#2D171E', bg2: '#46212C', text: '#FDF8F5', sub: '#D4A373', accent: '#D4A373', title: 'MIDNIGHT ROMANCE', motif: '☾  ✦  ☾' },
                 kawaii: { bg1: '#FFF0F8', bg2: '#E9DDFB', text: '#70466F', sub: '#A968A4', accent: '#F1A9CE', title: 'KAWAII GARDEN', motif: '🎀  ♡  🐰' },
                 'cotton-candy': { bg1: '#EAF8FF', bg2: '#FDE6F2', text: '#4C648C', sub: '#7C91B5', accent: '#F1A9CE', title: 'COTTON CANDY LOVE', motif: '☁  ♡  ☁' },
-                'flower-garden': { bg1: '#F1F7E9', bg2: '#FBE8E2', text: '#526B4D', sub: '#82956B', accent: '#D7A28F', title: 'FLOWER GARDEN DATE', motif: '🌼  ✿  🌷' }
+                'flower-garden': { bg1: '#F1F7E9', bg2: '#FBE8E2', text: '#526B4D', sub: '#82956B', accent: '#D7A28F', title: 'FLOWER GARDEN DATE', motif: '🌼  ✿  🌷' },
+                'ali-miwa-kawaii': { bg1: '#FFF1EF', bg2: '#FCE7EA', text: '#8D6266', sub: '#B56F7D', accent: '#E8A6B8', title: 'ALI & MIWA', motif: '♡  ✿  ♡' }
             };
             const t = themes[state.pbTheme] || themes.blush;
+            const isCuteTemplate = state.pbTheme === 'ali-miwa-kawaii';
             const isGrid = state.pbLayout === '2x2';
             const total = getPbSlotCount();
 
@@ -1551,8 +1578,8 @@
             const gap = 20;
             const imgW = 540;
             const imgH = 405;
-            const headerH = 100;
-            const footerH = state.pbStamp ? 128 : 42;
+            const headerH = isCuteTemplate ? 205 : 100;
+            const footerH = isCuteTemplate ? 180 : state.pbStamp ? 128 : 42;
 
             canvas.width = isGrid ? (pad * 2 + imgW * 2 + gap) : (pad * 2 + imgW);
             canvas.height = isGrid
@@ -1566,7 +1593,11 @@
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            {
+            if (isCuteTemplate) {
+                drawCutePhotoboothHeader(ctx, canvas.width, t);
+            }
+
+            if (!isCuteTemplate) {
                 ctx.fillStyle = t.text;
                 ctx.font = `bold ${state.pbTheme === 'newspaper' ? 34 : 30}px "Playfair Display", Georgia, serif`;
                 ctx.textAlign = 'center';
@@ -1589,10 +1620,28 @@
                     const drawH = img.naturalHeight * scale;
                     ctx.fillStyle = state.pbTheme === 'midnight' ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.72)';
                     ctx.fillRect(x - 6, y - 6, imgW + 12, imgH + 12);
-                    ctx.drawImage(img, x + (imgW - drawW) / 2, y + (imgH - drawH) / 2, drawW, drawH);
+                    if (isCuteTemplate) {
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.roundRect(x, y, imgW, imgH, 20);
+                        ctx.clip();
+                        ctx.drawImage(img, x + (imgW - drawW) / 2, y + (imgH - drawH) / 2, drawW, drawH);
+                        ctx.restore();
+                    } else {
+                        ctx.drawImage(img, x + (imgW - drawW) / 2, y + (imgH - drawH) / 2, drawW, drawH);
+                    }
                     ctx.strokeStyle = t.accent;
-                    ctx.lineWidth = 3;
-                    ctx.strokeRect(x - 4, y - 4, imgW + 8, imgH + 8);
+                    ctx.lineWidth = isCuteTemplate ? 5 : 3;
+                    if (isCuteTemplate) {
+                        ctx.setLineDash([18, 12]);
+                        ctx.beginPath();
+                        ctx.roundRect(x - 5, y - 5, imgW + 10, imgH + 10, 25);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+                        drawCuteFrameDecorations(ctx, x, y, imgW, imgH, i);
+                    } else {
+                        ctx.strokeRect(x - 4, y - 4, imgW + 8, imgH + 8);
+                    }
                     ctx.fillStyle = t.accent;
                     ctx.font = '30px serif';
                     ctx.textAlign = 'left';
@@ -1601,7 +1650,10 @@
                     ctx.fillText(state.pbTheme === 'flower-garden' ? '✿' : state.pbTheme === 'cotton-candy' ? '☁' : state.pbTheme === 'kawaii' ? '♡' : '✦', x + imgW - 8, y + imgH - 8);
                     loaded++;
                     if (loaded === state.pbShots.length) {
-                        if (state.pbStamp) {
+                        if (isCuteTemplate) {
+                            drawCutePhotoboothFooter(ctx, canvas.width, canvas.height, t);
+                        }
+                        if (state.pbStamp && !isCuteTemplate) {
                             ctx.fillStyle = t.text;
                             ctx.textAlign = 'center';
                             ctx.font = 'italic bold 38px "Playfair Display", Georgia, serif';
@@ -1763,6 +1815,175 @@
             state.pbShots = [];
             state.pbFinalDataUrl = null;
             renderCurrentTab();
+        }
+
+        function drawCutePhotoboothHeader(ctx, width, theme) {
+            ctx.save();
+            ctx.fillStyle = '#FFF9E8';
+            ctx.strokeStyle = theme.text;
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(60, 32);
+            ctx.quadraticCurveTo(width / 2, 0, width - 60, 32);
+            ctx.lineTo(width - 76, 116);
+            ctx.quadraticCurveTo(width / 2, 146, 76, 116);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = theme.text;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.font = 'bold 55px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('ALI & MIWA', width / 2, 60);
+            ctx.fillStyle = theme.sub;
+            ctx.font = 'bold 32px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('♥  PHOTOBOOTH  ♥', width / 2, 117);
+            ctx.fillStyle = theme.text;
+            ctx.font = 'italic 31px "Playfair Display", Georgia, serif';
+            ctx.fillText('OUR HAPPY DAYS', width / 2, 166);
+
+            drawCuteCloud(ctx, 54, 105, 0.9, '#FFFFFF', theme.accent);
+            drawCuteCloud(ctx, width - 54, 106, 0.85, '#FFFFFF', theme.accent);
+            drawCuteSparkle(ctx, 83, 169, 16, '#E7C774');
+            drawCuteSparkle(ctx, width - 84, 166, 14, theme.accent);
+            drawCuteHeart(ctx, 93, 128, 12, theme.accent);
+            drawCuteHeart(ctx, width - 93, 128, 12, theme.accent);
+            ctx.restore();
+        }
+
+        function drawCuteFrameDecorations(ctx, x, y, width, height, index) {
+            const corner = index % 2 === 0 ? x + width - 12 : x + 12;
+            drawCuteFlower(ctx, index % 2 === 0 ? x + width - 4 : x + 4, y + 8, 24, '#F2A5B5', '#F8D77B');
+            drawCuteSparkle(ctx, index % 2 === 0 ? x + 20 : x + width - 20, y + height - 12, 17, '#E7C774');
+            drawCuteHeart(ctx, corner, y + height - 8, 15, '#E88FA4');
+            if (index % 2 === 0) {
+                drawCuteSpeechBubble(ctx, x + width - 170, y + height - 76, 'SAY CHEESE!', '#FFF9E8', '#9D7073');
+            } else {
+                drawCuteSpeechBubble(ctx, x - 4, y + 25, 'HAPPY DAY!', '#FFF9E8', '#9D7073');
+            }
+        }
+
+        function drawCutePhotoboothFooter(ctx, width, height, theme) {
+            const y = height - 142;
+            ctx.save();
+            ctx.fillStyle = '#FFF9E8';
+            ctx.strokeStyle = theme.text;
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.roundRect(52, y, width - 104, 96, 12);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = theme.text;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.font = 'bold 30px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('ALI & MIWA', 78, y + 35);
+            ctx.font = '24px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('MEMORIES  ♥', 78, y + 68);
+            ctx.strokeStyle = theme.accent;
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(width - 178, y + 10);
+            ctx.lineTo(width - 178, y + 86);
+            ctx.stroke();
+            for (let i = 0; i < 7; i++) {
+                ctx.fillRect(width - 163 + i * 9, y + 15, 4, 66);
+            }
+            ctx.textAlign = 'center';
+            ctx.fillStyle = theme.text;
+            ctx.font = '20px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText(`DATE: ${formatDateID(new Date().toISOString())}`, width / 2, y + 113);
+            ctx.font = 'italic 23px "Playfair Display", Georgia, serif';
+            ctx.fillText('FOREVER TOGETHER', width / 2, y + 123);
+            ctx.restore();
+        }
+
+        function drawCuteSpeechBubble(ctx, x, y, text, fill, stroke) {
+            ctx.save();
+            ctx.font = 'bold 15px "Plus Jakarta Sans", sans-serif';
+            const width = Math.max(108, ctx.measureText(text).width + 26);
+            const height = 37;
+            ctx.fillStyle = fill;
+            ctx.strokeStyle = stroke;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(x, y, width, height, 18);
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(x + width * 0.28, y + height - 2);
+            ctx.lineTo(x + width * 0.18, y + height + 12);
+            ctx.lineTo(x + width * 0.43, y + height - 2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = stroke;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, x + width / 2, y + height / 2);
+            ctx.restore();
+        }
+
+        function drawCuteCloud(ctx, x, y, scale, fill, stroke) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+            ctx.fillStyle = fill;
+            ctx.strokeStyle = stroke;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(-18, 3, 13, Math.PI * 0.65, Math.PI * 1.85);
+            ctx.arc(-4, -7, 18, Math.PI, Math.PI * 1.92);
+            ctx.arc(13, 1, 13, Math.PI * 1.1, Math.PI * 2.3);
+            ctx.lineTo(27, 11);
+            ctx.lineTo(-29, 11);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawCuteHeart(ctx, x, y, size, color) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(size / 18, size / 18);
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(0, 15);
+            ctx.bezierCurveTo(-24, -2, -11, -17, 0, -7);
+            ctx.bezierCurveTo(11, -17, 24, -2, 0, 15);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawCuteSparkle(ctx, x, y, size, color) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(0, -size);
+            ctx.quadraticCurveTo(size * 0.12, -size * 0.12, size, 0);
+            ctx.quadraticCurveTo(size * 0.12, size * 0.12, 0, size);
+            ctx.quadraticCurveTo(-size * 0.12, size * 0.12, -size, 0);
+            ctx.quadraticCurveTo(-size * 0.12, -size * 0.12, 0, -size);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawCuteFlower(ctx, x, y, size, petal, center) {
+            ctx.save();
+            ctx.fillStyle = petal;
+            for (let i = 0; i < 5; i++) {
+                ctx.beginPath();
+                ctx.ellipse(x, y - size * 0.35, size * 0.2, size * 0.38, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.rotate((Math.PI * 2) / 5);
+            }
+            ctx.fillStyle = center;
+            ctx.beginPath();
+            ctx.arc(x, y, size * 0.16, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
         }
 
         // ==========================================
