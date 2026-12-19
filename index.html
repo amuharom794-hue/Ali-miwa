@@ -1582,8 +1582,9 @@
                         <div class="space-y-2.5">
                             <button onclick="downloadPbStrip()" class="w-full bg-gradient-to-r from-roseAccent to-burgundy text-white py-3.5 rounded-2xl text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-roseAccent/25">
                                 <i data-lucide="download" class="w-4 h-4"></i>
-                                Download Strip PNG
+                                Simpan Strip PNG ke HP
                             </button>
+                            <p class="text-center text-[10px] text-plumLight">Pilih “Simpan Gambar” di menu berbagi HP.</p>
                             <div class="flex gap-2.5">
                                 <button onclick="savePbToGallery()" class="flex-1 bg-plum text-champagne py-2.5 rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5">
                                     <i data-lucide="heart" class="w-3.5 h-3.5 fill-roseSoft text-roseSoft"></i>
@@ -2104,11 +2105,30 @@
             image.src = previous;
         }
 
-        function downloadPbStrip() {
+        async function downloadPbStrip() {
             if (!state.pbFinalDataUrl) return;
+            const filename = `ali-miwa-booth-${Date.now()}.png`;
+            const [header, base64Data] = state.pbFinalDataUrl.split(',');
+            const mimeType = header.match(/data:([^;]+)/)?.[1] || 'image/png';
+            const bytes = Uint8Array.from(atob(base64Data), character => character.charCodeAt(0));
+            const file = new File([bytes], filename, { type: mimeType });
+
+            if (navigator.share && navigator.canShare?.({ files: [file] })) {
+                try {
+                    await navigator.share({ files: [file], title: 'Strip foto Ali & Miwa' });
+                    showToast('Strip PNG berhasil dibagikan ♥');
+                } catch (error) {
+                    if (error.name !== 'AbortError') {
+                        console.error('Gagal membuka menu berbagi untuk strip PNG', error);
+                        showToast('Strip gagal dibagikan. Coba unduh lagi ya', 'alert-circle');
+                    }
+                }
+                return;
+            }
+
             const a = document.createElement('a');
             a.href = state.pbFinalDataUrl;
-            a.download = `ali-miwa-booth-${Date.now()}.png`;
+            a.download = filename;
             a.click();
             showToast('Strip PNG berhasil didownload ♥');
         }
