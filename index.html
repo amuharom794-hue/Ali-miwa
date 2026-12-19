@@ -506,6 +506,8 @@
             pbEditorMode: 'draw',
             pbEditorColor: '#C85A72',
             pbEditorSticker: '💖',
+            pbFaceStickers: [],
+            pbSelectedImageSticker: null,
             pbEditorUndo: [],
             pbEditorDrawing: false,
             // PWA Install
@@ -1254,6 +1256,28 @@
         }
 
         function getPbTemplatePreview(template) {
+            if (template.previewType) {
+                const isDenim = template.previewType === 'denim';
+                const isPostcard = template.previewType === 'postcard';
+                const isEditorial = template.previewType === 'editorial';
+                const paper = isDenim ? '#183454' : isPostcard ? '#E6D2AA' : isEditorial ? '#F5F0E3' : '#24252D';
+                const frame = isDenim ? '#F2EDE3' : isPostcard ? '#FFFCF2' : '#F9F6ED';
+                const slots = Array.from({ length: isEditorial ? 4 : 3 }, (_, index) => {
+                    const y = isEditorial ? 30 + index * 35 : 31 + index * 42;
+                    const slotHeight = isEditorial ? 28 : 34;
+                    return `<rect x="52" y="${y}" width="56" height="${slotHeight}" rx="${isPostcard ? 1 : 2}" fill="${frame}" stroke="${isDenim ? '#8EA2B6' : isPostcard ? '#9E7656' : '#CBC5B8'}" stroke-width="2" ${isPostcard ? 'stroke-dasharray="2 2"' : ''}/><rect x="56" y="${y + 4}" width="48" height="${slotHeight - 8}" fill="${isDenim ? '#697D91' : isPostcard ? '#D8C9AA' : '#55535C'}"/>`;
+                }).join('');
+                let decorations = '';
+                if (isDenim) {
+                    decorations = `<path d="M0 0h160v210H0z" fill="none" stroke="#7990A7" stroke-width="3" stroke-dasharray="2 3"/><text x="20" y="24" font-size="12" fill="#F5F0E3">★</text><text x="138" y="52" font-size="13" fill="#F5F0E3">☆</text><text x="138" y="115" font-size="12" fill="#F5F0E3">✦</text><text x="80" y="174" text-anchor="middle" font-family="Georgia,serif" font-size="12" font-style="italic" fill="#F5F0E3">EVERYONE IS A</text><text x="80" y="193" text-anchor="middle" font-family="Georgia,serif" font-size="20" font-weight="bold" fill="#F5F0E3">STAR!</text>`;
+                } else if (isPostcard) {
+                    decorations = `<path d="M12 0v210M148 0v210" stroke="#B44D52" stroke-width="7" stroke-dasharray="11 8"/><text x="80" y="24" text-anchor="middle" font-family="Georgia,serif" font-size="12" font-weight="bold" fill="#25466A">ALI &amp; MIWA</text><text x="80" y="169" text-anchor="middle" font-family="Georgia,serif" font-size="13" font-weight="bold" fill="#25466A">FOREVER IN LOVE</text><text x="80" y="190" text-anchor="middle" font-family="Georgia,serif" font-size="10" fill="#9E3B52">OUR LITTLE POSTCARD</text><path d="M126 5h20v20h-20z" fill="#F7E8C4" stroke="#9E3B52"/><text x="136" y="19" text-anchor="middle" font-size="10">♥</text>`;
+                } else {
+                    decorations = `<text x="80" y="19" text-anchor="middle" font-family="Georgia,serif" font-size="8" letter-spacing="2" fill="#F8F3E9">MIWA &amp; ALI  •  PHOTOBOOTH</text><text x="24" y="49" font-size="11" fill="#F9F6ED">✦</text><text x="136" y="91" font-size="11" fill="#F9F6ED">✧</text><text x="23" y="153" font-size="11" fill="#F9F6ED">★</text><text transform="translate(143 163) rotate(-90)" text-anchor="middle" font-family="Arial,sans-serif" font-size="5" letter-spacing="2" fill="#F8F3E9">OUR LITTLE DAYS</text>`;
+                }
+                const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 210"><defs><linearGradient id="p" x2="0" y2="1"><stop stop-color="${paper}"/><stop offset="1" stop-color="${isDenim ? '#0D2340' : paper}"/></linearGradient></defs><rect width="160" height="210" rx="8" fill="url(#p)"/><rect x="48" y="27" width="64" height="136" fill="${isDenim ? '#213F61' : isPostcard ? '#D6C39C' : '#FBF8F0'}" stroke="${isDenim ? '#8EA2B6' : '#A99C87'}" stroke-width="2"/>${slots}${decorations}</svg>`;
+                return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+            }
             if (template.id === 'ali-miwa-kawaii') {
                 const slots = [34, 68, 102, 136].map((y, index) => `
                     <rect x="17" y="${y}" width="126" height="27" rx="6" fill="#FFF" stroke="#9D7073" stroke-width="1.5"/>
@@ -1369,7 +1393,11 @@
                                         { id: 'kawaii', label: 'Kawaii Garden', paper: '#E9DDFB', paperEnd: '#DCCBF3', frame: '#FFF7FC', photoStart: '#F8C7DF', photoEnd: '#BBA9E6', accent: '#B777AF', text: '#70466F', motif: '♡' },
                                         { id: 'cotton-candy', label: 'Cotton Candy', paper: '#EAF8FF', paperEnd: '#FDE6F2', frame: '#FFF9FC', photoStart: '#A9DDF0', photoEnd: '#F2BBD9', accent: '#7C91B5', text: '#4C648C', motif: '☁' },
                                         { id: 'flower-garden', label: 'Flower Garden', paper: '#F1F7E9', paperEnd: '#FBE8E2', frame: '#FFFCF5', photoStart: '#BED4A7', photoEnd: '#E9BBAA', accent: '#82956B', text: '#526B4D', motif: '✿' },
-                                        { id: 'ali-miwa-kawaii', label: 'Ali & Miwa Cute', paper: '#FFF0EE', paperEnd: '#FCE4E5', frame: '#FFFDFC', photoStart: '#F8D8DE', photoEnd: '#F4E6D1', accent: '#E8A6B8', text: '#8D6266', motif: '♡' }
+                                        { id: 'ali-miwa-kawaii', label: 'Ali & Miwa Cute', paper: '#FFF0EE', paperEnd: '#FCE4E5', frame: '#FFFDFC', photoStart: '#F8D8DE', photoEnd: '#F4E6D1', accent: '#E8A6B8', text: '#8D6266', motif: '♡' },
+                                        { id: 'dark-film', label: 'Dark Film Strip', previewType: 'dark', bg1: '#25252B', bg2: '#111217', text: '#F7F1E8', sub: '#A8A3A0', accent: '#D5C9AE', title: 'AFTER HOURS', motif: '✦  •  ✦' },
+                                        { id: 'denim-star', label: 'Denim Star', previewType: 'denim', bg1: '#23476D', bg2: '#102845', text: '#F5F0E3', sub: '#D9D5C9', accent: '#91A8BE', title: 'EVERYONE IS A STAR!', motif: '★  ☆  ★' },
+                                        { id: 'vintage-postcard', label: 'Vintage Postcard', previewType: 'postcard', bg1: '#E9DAB9', bg2: '#D8C39C', text: '#294867', sub: '#8A4C48', accent: '#A54B4B', title: 'ALI & MIWA', motif: 'FOREVER IN LOVE' },
+                                        { id: 'cream-editorial', label: 'Cream Editorial', previewType: 'editorial', bg1: '#F8F4E9', bg2: '#EDE7D8', text: '#48433D', sub: '#786E61', accent: '#8C8272', title: 'OUR LITTLE DAYS', motif: 'MEMORY STRIP' }
                                     ].map(t => `
                                         <button onclick="setPbOption('pbTheme', '${t.id}')" aria-pressed="${state.pbTheme === t.id}" class="rounded-2xl p-2 text-left border transition-all ${state.pbTheme === t.id ? 'bg-blushBg/70 border-roseAccent ring-1 ring-roseAccent/30' : 'bg-white/80 border-roseAccent/15 hover:border-roseAccent/40'}" style="width:100%;padding:8px;border-radius:16px;text-align:left;background:${state.pbTheme === t.id ? '#FFF0F3' : '#FFFFFF'};border:1px solid ${state.pbTheme === t.id ? '#C85A72' : 'rgba(200,90,114,.18)'}">
                                             <img src="${getPbTemplatePreview(t)}" alt="Pratinjau template ${t.label}" class="h-28 w-full rounded-xl object-contain">
@@ -1440,6 +1468,17 @@
                                         <button data-pb-sticker="${sticker}" onclick="setPbEditorSticker('${sticker}')" aria-label="Pilih stiker ${sticker}" class="shrink-0 w-10 h-10 rounded-xl bg-white border border-roseAccent/15 text-xl hover:bg-blushBg transition-colors">${sticker}</button>
                                     `).join('')}
                                 </div>
+                                <div>
+                                    <p class="text-[10px] font-bold text-plumLight mb-1.5">Stiker muka & kucing 🐱</p>
+                                    <div id="pb-face-sticker-picker" class="grid grid-cols-4 gap-2">
+                                        ${state.pbFaceStickers.map(sticker => `
+                                            <button data-pb-image-sticker="${sticker.id}" onclick="setPbEditorImageSticker('${sticker.id}')" aria-label="Pilih stiker ${sticker.label}" class="rounded-xl bg-white border border-roseAccent/15 p-1.5 hover:bg-blushBg transition-colors">
+                                                <img src="${sticker.dataUrl}" alt="${sticker.label}" class="w-full aspect-square object-contain">
+                                                <span class="block text-[9px] text-plumLight truncate">${sticker.label}</span>
+                                            </button>
+                                        `).join('')}
+                                    </div>
+                                </div>
                                 <p class="text-[10px] text-plumLight">Pilih stiker, lalu ketuk posisi yang kamu suka di strip.</p>
                             </div>
                         </div>
@@ -1467,8 +1506,15 @@
         }
 
         function setPbOption(key, value) {
-            if (key === 'pbTheme' && value === 'ali-miwa-kawaii' && state.pbLayout !== '1x4') {
-                state.pbLayout = '1x4';
+            const templateLayouts = {
+                'ali-miwa-kawaii': '1x4',
+                'dark-film': '1x3',
+                'denim-star': '1x3',
+                'vintage-postcard': '1x3',
+                'cream-editorial': '1x4'
+            };
+            if (key === 'pbTheme' && templateLayouts[value] && state.pbLayout !== templateLayouts[value]) {
+                state.pbLayout = templateLayouts[value];
                 state.pbShots = [];
             }
             state[key] = value;
@@ -1565,10 +1611,19 @@
                 kawaii: { bg1: '#FFF0F8', bg2: '#E9DDFB', text: '#70466F', sub: '#A968A4', accent: '#F1A9CE', title: 'KAWAII GARDEN', motif: '🎀  ♡  🐰' },
                 'cotton-candy': { bg1: '#EAF8FF', bg2: '#FDE6F2', text: '#4C648C', sub: '#7C91B5', accent: '#F1A9CE', title: 'COTTON CANDY LOVE', motif: '☁  ♡  ☁' },
                 'flower-garden': { bg1: '#F1F7E9', bg2: '#FBE8E2', text: '#526B4D', sub: '#82956B', accent: '#D7A28F', title: 'FLOWER GARDEN DATE', motif: '🌼  ✿  🌷' },
-                'ali-miwa-kawaii': { bg1: '#FFF1EF', bg2: '#FCE7EA', text: '#8D6266', sub: '#B56F7D', accent: '#E8A6B8', title: 'ALI & MIWA', motif: '♡  ✿  ♡' }
+                'ali-miwa-kawaii': { bg1: '#FFF1EF', bg2: '#FCE7EA', text: '#8D6266', sub: '#B56F7D', accent: '#E8A6B8', title: 'ALI & MIWA', motif: '♡  ✿  ♡' },
+                'dark-film': { bg1: '#25252B', bg2: '#111217', text: '#F7F1E8', sub: '#A8A3A0', accent: '#D5C9AE', title: 'AFTER HOURS', motif: '✦  •  ✦' },
+                'denim-star': { bg1: '#23476D', bg2: '#102845', text: '#F5F0E3', sub: '#D9D5C9', accent: '#91A8BE', title: 'EVERYONE IS A STAR!', motif: '★  ☆  ★' },
+                'vintage-postcard': { bg1: '#E9DAB9', bg2: '#D8C39C', text: '#294867', sub: '#8A4C48', accent: '#A54B4B', title: 'ALI & MIWA', motif: 'FOREVER IN LOVE' },
+                'cream-editorial': { bg1: '#F8F4E9', bg2: '#EDE7D8', text: '#48433D', sub: '#786E61', accent: '#8C8272', title: 'OUR LITTLE DAYS', motif: 'MEMORY STRIP' }
             };
             const t = themes[state.pbTheme] || themes.blush;
             const isCuteTemplate = state.pbTheme === 'ali-miwa-kawaii';
+            const isDarkFilm = state.pbTheme === 'dark-film';
+            const isDenim = state.pbTheme === 'denim-star';
+            const isPostcard = state.pbTheme === 'vintage-postcard';
+            const isEditorial = state.pbTheme === 'cream-editorial';
+            const isDesignedTemplate = isCuteTemplate || isDarkFilm || isDenim || isPostcard || isEditorial;
             const isGrid = state.pbLayout === '2x2';
             const total = getPbSlotCount();
 
@@ -1577,9 +1632,9 @@
             const pad = 36;
             const gap = 20;
             const imgW = 540;
-            const imgH = 405;
-            const headerH = isCuteTemplate ? 205 : 100;
-            const footerH = isCuteTemplate ? 180 : state.pbStamp ? 128 : 42;
+            const imgH = isDarkFilm || isDenim ? 480 : isPostcard ? 420 : 405;
+            const headerH = isCuteTemplate ? 205 : isEditorial ? 112 : isDesignedTemplate ? 100 : 100;
+            const footerH = isCuteTemplate ? 180 : isDenim ? 150 : isPostcard ? 165 : isEditorial ? 82 : isDarkFilm ? 84 : state.pbStamp ? 128 : 42;
 
             canvas.width = isGrid ? (pad * 2 + imgW * 2 + gap) : (pad * 2 + imgW);
             canvas.height = isGrid
@@ -1593,11 +1648,21 @@
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+            if (isDenim) drawDenimTexture(ctx, canvas.width, canvas.height);
+            if (isPostcard) drawPostcardTexture(ctx, canvas.width, canvas.height);
             if (isCuteTemplate) {
                 drawCutePhotoboothHeader(ctx, canvas.width, t);
+            } else if (isDarkFilm) {
+                drawDarkFilmHeader(ctx, canvas.width, t);
+            } else if (isDenim) {
+                drawDenimHeader(ctx, canvas.width, t);
+            } else if (isPostcard) {
+                drawPostcardHeader(ctx, canvas.width, t);
+            } else if (isEditorial) {
+                drawEditorialHeader(ctx, canvas.width, t);
             }
 
-            if (!isCuteTemplate) {
+            if (!isDesignedTemplate) {
                 ctx.fillStyle = t.text;
                 ctx.font = `bold ${state.pbTheme === 'newspaper' ? 34 : 30}px "Playfair Display", Georgia, serif`;
                 ctx.textAlign = 'center';
@@ -1618,7 +1683,7 @@
                     const scale = Math.min(imgW / img.naturalWidth, imgH / img.naturalHeight);
                     const drawW = img.naturalWidth * scale;
                     const drawH = img.naturalHeight * scale;
-                    ctx.fillStyle = state.pbTheme === 'midnight' ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.72)';
+                    ctx.fillStyle = isDarkFilm ? '#16171C' : state.pbTheme === 'midnight' ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.72)';
                     ctx.fillRect(x - 6, y - 6, imgW + 12, imgH + 12);
                     if (isCuteTemplate) {
                         ctx.save();
@@ -1639,21 +1704,41 @@
                         ctx.stroke();
                         ctx.setLineDash([]);
                         drawCuteFrameDecorations(ctx, x, y, imgW, imgH, i);
+                    } else if (isDarkFilm) {
+                        drawDarkFilmFrame(ctx, x, y, imgW, imgH, i, t);
+                    } else if (isDenim) {
+                        drawDenimFrame(ctx, x, y, imgW, imgH, i, t);
+                    } else if (isPostcard) {
+                        drawPostcardFrame(ctx, x, y, imgW, imgH, i, t);
+                    } else if (isEditorial) {
+                        ctx.strokeStyle = t.accent;
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(x - 3, y - 3, imgW + 6, imgH + 6);
+                        ctx.fillStyle = t.text;
+                        ctx.textAlign = 'center';
+                        ctx.font = 'bold 16px "Plus Jakarta Sans", sans-serif';
+                        ctx.fillText(`MOMENT 0${i + 1}`, x + imgW / 2, y + imgH + 28);
                     } else {
                         ctx.strokeRect(x - 4, y - 4, imgW + 8, imgH + 8);
                     }
-                    ctx.fillStyle = t.accent;
-                    ctx.font = '30px serif';
-                    ctx.textAlign = 'left';
-                    ctx.fillText(state.pbTheme === 'flower-garden' ? '✿' : state.pbTheme === 'cotton-candy' ? '☁' : state.pbTheme === 'kawaii' ? '♡' : '✦', x + 8, y + 34);
-                    ctx.textAlign = 'right';
-                    ctx.fillText(state.pbTheme === 'flower-garden' ? '✿' : state.pbTheme === 'cotton-candy' ? '☁' : state.pbTheme === 'kawaii' ? '♡' : '✦', x + imgW - 8, y + imgH - 8);
+                    if (!isDesignedTemplate) {
+                        ctx.fillStyle = t.accent;
+                        ctx.font = '30px serif';
+                        ctx.textAlign = 'left';
+                        ctx.fillText(state.pbTheme === 'flower-garden' ? '✿' : state.pbTheme === 'cotton-candy' ? '☁' : state.pbTheme === 'kawaii' ? '♡' : '✦', x + 8, y + 34);
+                        ctx.textAlign = 'right';
+                        ctx.fillText(state.pbTheme === 'flower-garden' ? '✿' : state.pbTheme === 'cotton-candy' ? '☁' : state.pbTheme === 'kawaii' ? '♡' : '✦', x + imgW - 8, y + imgH - 8);
+                    }
                     loaded++;
                     if (loaded === state.pbShots.length) {
                         if (isCuteTemplate) {
                             drawCutePhotoboothFooter(ctx, canvas.width, canvas.height, t);
                         }
-                        if (state.pbStamp && !isCuteTemplate) {
+                        if (isDarkFilm) drawDarkFilmFooter(ctx, canvas.width, canvas.height, t);
+                        if (isDenim) drawDenimFooter(ctx, canvas.width, canvas.height, t);
+                        if (isPostcard) drawPostcardFooter(ctx, canvas.width, canvas.height, t);
+                        if (isEditorial) drawEditorialFooter(ctx, canvas.width, canvas.height, t);
+                        if (state.pbStamp && !isDesignedTemplate) {
                             ctx.fillStyle = t.text;
                             ctx.textAlign = 'center';
                             ctx.font = 'italic bold 38px "Playfair Display", Georgia, serif';
@@ -1689,6 +1774,20 @@
                     const y = (event.clientY - rect.top) * canvas.height / rect.height;
                     if (state.pbEditorMode === 'sticker') {
                         savePbEditorUndo();
+                        if (state.pbSelectedImageSticker) {
+                            const stickerImage = new Image();
+                            stickerImage.onload = () => {
+                                const maxSize = Math.min(canvas.width * 0.24, 190);
+                                const scale = Math.min(maxSize / stickerImage.naturalWidth, maxSize / stickerImage.naturalHeight);
+                                const width = stickerImage.naturalWidth * scale;
+                                const height = stickerImage.naturalHeight * scale;
+                                ctx.drawImage(stickerImage, x - width / 2, y - height / 2, width, height);
+                                commitPbEditor();
+                            };
+                            stickerImage.onerror = () => showToast('Stiker gagal dimuat', 'alert-circle');
+                            stickerImage.src = state.pbSelectedImageSticker.dataUrl;
+                            return;
+                        }
                         ctx.save();
                         ctx.textAlign = 'center';
                         ctx.textBaseline = 'middle';
@@ -1764,11 +1863,114 @@
 
         function setPbEditorSticker(sticker) {
             state.pbEditorSticker = sticker;
+            state.pbSelectedImageSticker = null;
             document.querySelectorAll('[data-pb-sticker]').forEach(button => {
                 button.classList.toggle('ring-2', button.dataset.pbSticker === sticker);
                 button.classList.toggle('ring-roseAccent', button.dataset.pbSticker === sticker);
             });
+            document.querySelectorAll('[data-pb-image-sticker]').forEach(button => button.classList.remove('ring-2', 'ring-roseAccent'));
             setPbEditorMode('sticker');
+        }
+
+        function setPbEditorImageSticker(id) {
+            const sticker = state.pbFaceStickers.find(item => item.id === id);
+            if (!sticker) {
+                showToast('Stiker belum siap, coba lagi sebentar ya', 'alert-circle');
+                return;
+            }
+            state.pbSelectedImageSticker = sticker;
+            document.querySelectorAll('[data-pb-sticker]').forEach(button => button.classList.remove('ring-2', 'ring-roseAccent'));
+            document.querySelectorAll('[data-pb-image-sticker]').forEach(button => {
+                const selected = button.dataset.pbImageSticker === id;
+                button.classList.toggle('ring-2', selected);
+                button.classList.toggle('ring-roseAccent', selected);
+            });
+            setPbEditorMode('sticker');
+            const hint = document.getElementById('pb-editor-hint');
+            if (hint) hint.textContent = `Ketuk strip untuk menempelkan ${sticker.label}`;
+        }
+
+        async function loadPbStickerAssets() {
+            const sheets = [
+                { src: './assets/face-sticker-sheet.jpg', id: 'chef', label: 'Chef', columns: 3, rows: 5 },
+                { src: './assets/face-sticker-heads.jpg', id: 'face', label: 'Muka', columns: 2, rows: 2 },
+                { src: './assets/cat-sticker-sheet.jpg', id: 'cat', label: 'Kucing', columns: 3, rows: 4 }
+            ];
+            const stickerList = [];
+            for (const sheet of sheets) {
+                const image = new Image();
+                image.src = sheet.src;
+                try {
+                    await image.decode();
+                } catch {
+                    showToast(`Lembar stiker ${sheet.label} gagal dimuat`, 'alert-circle');
+                    continue;
+                }
+                const cells = sheet.id === 'face'
+                    ? Array.from({ length: 4 }, (_, index) => {
+                        const row = Math.floor(index / 2);
+                        return { x: (index % 2) * image.naturalWidth / 2, y: row * image.naturalHeight / 3, width: image.naturalWidth / 2, height: image.naturalHeight / 3 };
+                    }).concat([{ x: image.naturalWidth * 0.22, y: image.naturalHeight * 0.66, width: image.naturalWidth * 0.56, height: image.naturalHeight * 0.34 }])
+                    : Array.from({ length: sheet.columns * sheet.rows }, (_, index) => ({
+                        x: (index % sheet.columns) * image.naturalWidth / sheet.columns,
+                        y: Math.floor(index / sheet.columns) * image.naturalHeight / sheet.rows,
+                        width: image.naturalWidth / sheet.columns,
+                        height: image.naturalHeight / sheet.rows
+                    }));
+
+                cells.forEach((cell, index) => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.round(cell.width);
+                    canvas.height = Math.round(cell.height);
+                    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                    ctx.drawImage(image, cell.x, cell.y, cell.width, cell.height, 0, 0, canvas.width, canvas.height);
+                    removeStickerSheetBackground(canvas, ctx);
+                    stickerList.push({
+                        id: `${sheet.id}-${index + 1}`,
+                        label: `${sheet.label} ${index + 1}`,
+                        dataUrl: canvas.toDataURL('image/png')
+                    });
+                });
+            }
+            state.pbFaceStickers = stickerList;
+            if (state.activeTab === 'photobooth' && state.pbFinalDataUrl) renderCurrentTab();
+        }
+
+        function removeStickerSheetBackground(canvas, ctx) {
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const { data, width, height } = imageData;
+            const visited = new Uint8Array(width * height);
+            const queue = new Uint32Array(width * height);
+            let head = 0;
+            let tail = 0;
+            const enqueue = index => {
+                if (!visited[index]) {
+                    visited[index] = 1;
+                    queue[tail++] = index;
+                }
+            };
+            for (let x = 0; x < width; x++) {
+                enqueue(x);
+                enqueue((height - 1) * width + x);
+            }
+            for (let y = 0; y < height; y++) {
+                enqueue(y * width);
+                enqueue(y * width + width - 1);
+            }
+            while (head < tail) {
+                const index = queue[head++];
+                const offset = index * 4;
+                const r = data[offset], g = data[offset + 1], b = data[offset + 2];
+                if (r < 232 || g < 232 || b < 232 || Math.max(r, g, b) - Math.min(r, g, b) > 24) continue;
+                data[offset + 3] = 0;
+                const x = index % width;
+                const y = Math.floor(index / width);
+                if (x > 0) enqueue(index - 1);
+                if (x < width - 1) enqueue(index + 1);
+                if (y > 0) enqueue(index - width);
+                if (y < height - 1) enqueue(index + width);
+            }
+            ctx.putImageData(imageData, 0, 0);
         }
 
         function undoPbEditor() {
@@ -1986,6 +2188,234 @@
             ctx.restore();
         }
 
+        function drawDarkFilmHeader(ctx, width, theme) {
+            ctx.save();
+            ctx.fillStyle = theme.text;
+            ctx.textAlign = 'center';
+            ctx.font = 'bold 31px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('AFTER HOURS', width / 2, 45);
+            ctx.fillStyle = theme.sub;
+            ctx.font = '18px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('ALI & MIWA  •  PHOTOBOOTH', width / 2, 77);
+            ctx.strokeStyle = theme.accent;
+            ctx.lineWidth = 2;
+            ctx.strokeRect(26, 91, width - 52, 4);
+            ctx.restore();
+        }
+
+        function drawDarkFilmFrame(ctx, x, y, width, height, index, theme) {
+            ctx.save();
+            ctx.strokeStyle = '#F7F1E8';
+            ctx.lineWidth = 5;
+            ctx.strokeRect(x - 5, y - 5, width + 10, height + 10);
+            ctx.strokeStyle = theme.sub;
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x + 5, y + 5, width - 10, height - 10);
+            ctx.fillStyle = '#F7F1E8';
+            ctx.font = 'bold 18px monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText(`FRAME 0${index + 1}`, x + 7, y + 27);
+            for (let hole = 0; hole < 5; hole++) {
+                ctx.fillStyle = '#D6D1C8';
+                ctx.fillRect(x - 24, y + 28 + hole * 82, 12, 42);
+                ctx.fillRect(x + width + 12, y + 28 + hole * 82, 12, 42);
+            }
+            ctx.restore();
+        }
+
+        function drawDarkFilmFooter(ctx, width, height, theme) {
+            ctx.save();
+            ctx.fillStyle = theme.text;
+            ctx.textAlign = 'center';
+            ctx.font = 'italic 25px "Playfair Display", Georgia, serif';
+            ctx.fillText('little moments, forever', width / 2, height - 43);
+            ctx.fillStyle = theme.sub;
+            ctx.font = '16px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText(formatDateID(new Date().toISOString()), width / 2, height - 17);
+            ctx.restore();
+        }
+
+        function drawDenimTexture(ctx, width, height) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(230,239,247,0.12)';
+            ctx.lineWidth = 2;
+            for (let x = -height; x < width; x += 22) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x + height, height);
+                ctx.stroke();
+            }
+            ctx.strokeStyle = 'rgba(6,19,37,0.14)';
+            for (let x = 0; x < width + height; x += 22) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x - height, height);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        function drawDenimHeader(ctx, width, theme) {
+            ctx.save();
+            ctx.fillStyle = theme.text;
+            ctx.textAlign = 'center';
+            ctx.font = 'bold 25px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('ALI & MIWA  •  PHOTO STRIP', width / 2, 44);
+            ctx.strokeStyle = theme.accent;
+            ctx.lineWidth = 3;
+            ctx.setLineDash([6, 8]);
+            ctx.strokeRect(22, 59, width - 44, 20);
+            ctx.setLineDash([]);
+            ctx.fillStyle = theme.accent;
+            ctx.font = '24px serif';
+            ctx.fillText('★  ☆  ★', width / 2, 78);
+            ctx.restore();
+        }
+
+        function drawDenimFrame(ctx, x, y, width, height, index, theme) {
+            ctx.save();
+            ctx.strokeStyle = '#D8E0E7';
+            ctx.lineWidth = 12;
+            ctx.strokeRect(x - 10, y - 10, width + 20, height + 20);
+            ctx.strokeStyle = theme.accent;
+            ctx.lineWidth = 3;
+            ctx.setLineDash([10, 7]);
+            ctx.strokeRect(x - 6, y - 6, width + 12, height + 12);
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#E5E1D8';
+            [[x - 11, y - 11], [x + width + 11, y - 11], [x - 11, y + height + 11], [x + width + 11, y + height + 11]].forEach(([cx, cy]) => {
+                ctx.beginPath();
+                ctx.arc(cx, cy, 9, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#8B949B';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            });
+            ctx.fillStyle = theme.text;
+            ctx.font = '34px serif';
+            ctx.textAlign = 'left';
+            ctx.fillText(index % 2 ? '☆' : '★', x - 38, y + 42);
+            ctx.textAlign = 'right';
+            ctx.fillText(index % 2 ? '✦' : '♡', x + width + 38, y + height - 10);
+            ctx.restore();
+        }
+
+        function drawDenimFooter(ctx, width, height, theme) {
+            ctx.save();
+            ctx.fillStyle = theme.text;
+            ctx.textAlign = 'center';
+            ctx.font = 'italic 35px "Playfair Display", Georgia, serif';
+            ctx.fillText('EVERYONE IS A', width / 2, height - 92);
+            ctx.font = 'bold 66px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('STAR!', width / 2, height - 31);
+            ctx.restore();
+        }
+
+        function drawPostcardTexture(ctx, width, height) {
+            ctx.save();
+            for (let y = 0; y < height; y += 84) {
+                ctx.fillStyle = y % 168 === 0 ? '#A64A4C' : '#294867';
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(22, y + 11);
+                ctx.lineTo(22, y + 54);
+                ctx.lineTo(0, y + 43);
+                ctx.closePath();
+                ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(width, y + 36);
+                ctx.lineTo(width - 22, y + 47);
+                ctx.lineTo(width - 22, y + 82);
+                ctx.lineTo(width, y + 71);
+                ctx.closePath();
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        function drawPostcardHeader(ctx, width, theme) {
+            ctx.save();
+            ctx.fillStyle = '#F7EBD0';
+            ctx.fillRect(44, 15, width - 88, 65);
+            ctx.strokeStyle = theme.accent;
+            ctx.lineWidth = 3;
+            ctx.setLineDash([3, 5]);
+            ctx.strokeRect(50, 20, width - 100, 54);
+            ctx.setLineDash([]);
+            ctx.fillStyle = theme.text;
+            ctx.textAlign = 'center';
+            ctx.font = 'bold 35px Georgia, serif';
+            ctx.fillText('ALI & MIWA', width / 2, 51);
+            ctx.fillStyle = theme.sub;
+            ctx.font = '16px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('A LITTLE LOVE POSTCARD', width / 2, 71);
+            ctx.restore();
+        }
+
+        function drawPostcardFrame(ctx, x, y, width, height, index, theme) {
+            ctx.save();
+            ctx.strokeStyle = '#F8EFD9';
+            ctx.lineWidth = 18;
+            ctx.strokeRect(x - 8, y - 8, width + 16, height + 16);
+            ctx.strokeStyle = theme.sub;
+            ctx.lineWidth = 3;
+            ctx.setLineDash([3, 7]);
+            ctx.strokeRect(x - 6, y - 6, width + 12, height + 12);
+            ctx.setLineDash([]);
+            ctx.fillStyle = theme.text;
+            ctx.font = 'bold 18px "Plus Jakarta Sans", sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText(`POSTCARD 0${index + 1}`, x + width, y + height + 37);
+            ctx.restore();
+        }
+
+        function drawPostcardFooter(ctx, width, height, theme) {
+            ctx.save();
+            ctx.fillStyle = '#F7EBD0';
+            ctx.fillRect(48, height - 130, width - 96, 93);
+            ctx.strokeStyle = theme.sub;
+            ctx.lineWidth = 3;
+            ctx.strokeRect(48, height - 130, width - 96, 93);
+            ctx.fillStyle = theme.text;
+            ctx.textAlign = 'center';
+            ctx.font = 'bold 43px Georgia, serif';
+            ctx.fillText('FOREVER IN LOVE', width / 2, height - 86);
+            ctx.fillStyle = theme.sub;
+            ctx.font = '20px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText(`ALI & MIWA  •  ${formatDateID(new Date().toISOString())}`, width / 2, height - 54);
+            ctx.restore();
+        }
+
+        function drawEditorialHeader(ctx, width, theme) {
+            ctx.save();
+            ctx.fillStyle = theme.text;
+            ctx.textAlign = 'center';
+            ctx.font = 'bold 23px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('MIWA & ALI', width / 2, 38);
+            ctx.fillStyle = theme.sub;
+            ctx.font = '14px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('A STUDY IN US  •  PHOTOBOOTH', width / 2, 66);
+            ctx.strokeStyle = theme.accent;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(70, 82);
+            ctx.lineTo(width - 70, 82);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawEditorialFooter(ctx, width, height, theme) {
+            ctx.save();
+            ctx.fillStyle = theme.text;
+            ctx.textAlign = 'center';
+            ctx.font = 'italic 25px "Playfair Display", Georgia, serif';
+            ctx.fillText('our little days', width / 2, height - 40);
+            ctx.fillStyle = theme.sub;
+            ctx.font = '14px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText(formatDateID(new Date().toISOString()).toUpperCase(), width / 2, height - 17);
+            ctx.restore();
+        }
+
         // ==========================================
         // PWA DYNAMIC ICON, MANIFEST & INSTALL LOGIC
         // ==========================================
@@ -2115,6 +2545,7 @@
         window.addEventListener('DOMContentLoaded', () => {
             loadState();
             generatePwaAssets();
+            loadPbStickerAssets();
             switchTab('wishlist');
         });
 

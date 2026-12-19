@@ -1,9 +1,12 @@
-const CACHE = 'miwa-ali-v1';
+const CACHE = 'miwa-ali-v2';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icon.svg'
+  './icon.svg',
+  './assets/face-sticker-sheet.jpg',
+  './assets/face-sticker-heads.jpg',
+  './assets/cat-sticker-sheet.jpg'
 ];
 
 self.addEventListener('install', event => {
