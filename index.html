@@ -1303,18 +1303,33 @@
                             </button>
 
                             <div>
-                                <p class="text-[10px] font-bold uppercase tracking-wider text-plumLight mb-1.5">Tema Bingkai Romantis</p>
-                                <div class="flex gap-2 overflow-x-auto no-scrollbar">
+                                <p class="text-[10px] font-bold uppercase tracking-wider text-plumLight mb-1">Pilih Template Photo Strip</p>
+                                <p class="text-[10px] text-plumLight mb-2">Ketuk pratinjau untuk melihat gaya bingkainya</p>
+                                <div class="grid grid-cols-2 gap-2" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
                                     ${[
-                                        { id: 'blush', label: 'Blush Rose' },
-                                        { id: 'newspaper', label: 'Memory Times' },
-                                        { id: 'scrapbook', label: 'Warm Scrapbook' },
-                                        { id: 'midnight', label: 'Midnight Romance' },
-                                        { id: 'kawaii', label: 'Kawaii Garden' },
-                                        { id: 'cotton-candy', label: 'Cotton Candy' },
-                                        { id: 'flower-garden', label: 'Flower Garden' }
+                                        { id: 'blush', label: 'Blush Rose', paper: '#FCE1E7', frame: '#FFF9FA', photo: 'linear-gradient(145deg,#F4C8D1,#D9A6AE)', motif: '♡' },
+                                        { id: 'newspaper', label: 'Memory Times', paper: '#EDE4D6', frame: '#FBF7F0', photo: 'linear-gradient(145deg,#B8ADA0,#81766D)', motif: '✦' },
+                                        { id: 'scrapbook', label: 'Warm Scrapbook', paper: '#F6EDE4', frame: '#FFFDF9', photo: 'linear-gradient(145deg,#E7C59D,#B98268)', motif: '✿' },
+                                        { id: 'midnight', label: 'Midnight Romance', paper: '#46212C', frame: '#2D171E', photo: 'linear-gradient(145deg,#755064,#30233F)', motif: '☾' },
+                                        { id: 'kawaii', label: 'Kawaii Garden', paper: '#E9DDFB', frame: '#FFF7FC', photo: 'linear-gradient(145deg,#F8C7DF,#BBA9E6)', motif: '🎀' },
+                                        { id: 'cotton-candy', label: 'Cotton Candy', paper: '#EAF8FF', frame: '#FFF9FC', photo: 'linear-gradient(145deg,#A9DDF0,#F2BBD9)', motif: '☁' },
+                                        { id: 'flower-garden', label: 'Flower Garden', paper: '#F1F7E9', frame: '#FFFCF5', photo: 'linear-gradient(145deg,#BED4A7,#E9BBAA)', motif: '🌼' }
                                     ].map(t => `
-                                        <button onclick="setPbOption('pbTheme', '${t.id}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${state.pbTheme === t.id ? 'bg-roseAccent text-white border-roseAccent' : 'bg-white/80 text-plumLight border-roseAccent/15'}">${t.label}</button>
+                                        <button onclick="setPbOption('pbTheme', '${t.id}')" aria-pressed="${state.pbTheme === t.id}" class="rounded-2xl p-2 text-left border transition-all ${state.pbTheme === t.id ? 'bg-blushBg/70 border-roseAccent ring-1 ring-roseAccent/30' : 'bg-white/80 border-roseAccent/15 hover:border-roseAccent/40'}" style="width:100%;padding:8px;border-radius:16px;text-align:left;background:${state.pbTheme === t.id ? '#FFF0F3' : '#FFFFFF'};border:1px solid ${state.pbTheme === t.id ? '#C85A72' : 'rgba(200,90,114,.18)'}">
+                                            <span class="h-[86px] rounded-xl flex items-center justify-center relative overflow-hidden" style="display:flex;height:86px;align-items:center;justify-content:center;position:relative;overflow:hidden;border-radius:12px;background:${t.paper}">
+                                                <span class="absolute top-1 left-2 text-[9px] opacity-80" style="position:absolute;top:4px;left:8px;font-size:9px;color:${t.id === 'midnight' ? '#D4A373' : '#9E3B52'}">${t.motif}</span>
+                                                <span class="absolute bottom-1 right-2 text-[9px] opacity-80" style="position:absolute;right:8px;bottom:4px;font-size:9px;color:${t.id === 'midnight' ? '#D4A373' : '#9E3B52'}">${t.motif}</span>
+                                                <span class="w-[42px] h-[72px] p-[3px] gap-[2px] shadow-md ${state.pbLayout === '2x2' ? 'grid grid-cols-2 grid-rows-2' : 'flex flex-col'}" style="display:${state.pbLayout === '2x2' ? 'grid' : 'flex'};grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);flex-direction:column;gap:2px;width:42px;height:72px;padding:3px;box-shadow:0 2px 6px rgba(59,35,40,.22);background:${t.frame};${t.id === 'newspaper' ? 'border:1px solid #6E585D' : ''}">
+                                                    ${Array.from({ length: state.pbLayout === '1x3' ? 3 : 4 }, () => `
+                                                        <span class="min-h-0 flex items-center justify-center text-[8px] ${state.pbLayout === '2x2' ? '' : 'flex-1'}" style="display:flex;min-height:0;${state.pbLayout === '2x2' ? '' : 'flex:1'};align-items:center;justify-content:center;font-size:8px;background:${t.photo};color:${t.id === 'midnight' ? '#FFF3D6' : '#FFF'}">${t.motif}</span>
+                                                    `).join('')}
+                                                </span>
+                                            </span>
+                                            <span class="mt-1.5 flex items-center justify-between gap-1" style="display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:6px">
+                                                <span class="text-[10px] font-bold truncate ${state.pbTheme === t.id ? 'text-burgundy' : 'text-plumLight'}">${t.label}</span>
+                                                ${state.pbTheme === t.id ? '<span class="text-[9px] text-roseAccent">✓</span>' : ''}
+                                            </span>
+                                        </button>
                                     `).join('')}
                                 </div>
                             </div>
