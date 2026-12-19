@@ -304,8 +304,16 @@
 
     <!-- Modal: Camera Preview & Save -->
     <div id="modal-camera-preview" class="fixed inset-0 bg-plum/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white w-full max-w-sm rounded-3xl p-4 shadow-2xl animate-fade-in border border-roseAccent/20">
-            <img id="camera-captured-img" src="" class="w-full rounded-2xl mb-3 shadow-md max-h-[58vh] object-contain bg-champagne">
+        <div class="bg-white w-full max-w-sm max-h-[92vh] overflow-y-auto rounded-3xl p-4 shadow-2xl animate-fade-in border border-roseAccent/20">
+            <canvas id="camera-captured-canvas" class="block w-full rounded-2xl mb-3 shadow-md max-h-[48vh] object-contain bg-champagne touch-none"></canvas>
+            <div class="mb-3">
+                <div class="flex items-center justify-between mb-1">
+                    <p class="text-[11px] font-bold text-plum">Tempel stiker muka atau kucing 🐱</p>
+                    <button onclick="undoCameraSticker()" class="text-[10px] font-bold text-burgundy px-2 py-1 rounded-lg bg-blushBg/70">↶ Undo</button>
+                </div>
+                <p id="camera-sticker-hint" class="text-[10px] text-plumLight mb-2">Pilih stiker, lalu ketuk posisi di foto</p>
+                <div id="camera-face-sticker-picker" class="grid grid-cols-6 gap-1.5 max-h-32 overflow-y-auto no-scrollbar"></div>
+            </div>
             <input type="text" id="camera-caption-input" placeholder="Tulis caption manis untuk Polaroid ini..." class="w-full bg-champagne border border-roseAccent/25 rounded-2xl px-3.5 py-2.5 text-sm mb-3 focus:outline-none focus:border-roseAccent font-hand text-lg">
             <div class="flex gap-2.5">
                 <button onclick="closeModal('modal-camera-preview')" class="flex-1 bg-blushBg/70 text-burgundy py-2.5 rounded-2xl text-xs font-bold">Ulangi</button>
@@ -494,6 +502,8 @@
             cameraFilter: 'sunset', // normal, sunset, blush, vintage, bw
             polaroidOverlay: true,
             lastCapturedDataUrl: null,
+            cameraSelectedSticker: null,
+            cameraStickerUndo: [],
             // Photobooth
             pbLayout: '1x3', // 1x3, 1x4, 2x2
             pbTheme: 'blush', // blush, newspaper, scrapbook, midnight
@@ -1211,9 +1221,8 @@
             }
             triggerFlash();
             state.lastCapturedDataUrl = processImageToPolaroid(video, video.videoWidth, video.videoHeight);
-            document.getElementById('camera-captured-img').src = state.lastCapturedDataUrl;
+            openCameraPhotoEditor();
             document.getElementById('camera-caption-input').value = '';
-            openModal('modal-camera-preview');
         }
 
         function handleCameraFallbackFile(e) {
@@ -1224,13 +1233,100 @@
                 const img = new Image();
                 img.onload = () => {
                     state.lastCapturedDataUrl = processImageToPolaroid(img, img.width, img.height);
-                    document.getElementById('camera-captured-img').src = state.lastCapturedDataUrl;
+                    openCameraPhotoEditor();
                     document.getElementById('camera-caption-input').value = '';
-                    openModal('modal-camera-preview');
                 };
                 img.src = evt.target.result;
             };
             reader.readAsDataURL(file);
+        }
+
+        function openCameraPhotoEditor() {
+            state.cameraSelectedSticker = null;
+            state.cameraStickerUndo = [];
+            openModal('modal-camera-preview');
+            renderCameraFaceStickerPicker();
+            const canvas = document.getElementById('camera-captured-canvas');
+            const image = new Image();
+            image.onload = () => {
+                canvas.width = image.naturalWidth;
+                canvas.height = image.naturalHeight;
+                canvas.getContext('2d').drawImage(image, 0, 0);
+                canvas.onpointerdown = placeCameraSticker;
+            };
+            image.onerror = () => showToast('Foto tidak bisa dibuka untuk diedit', 'alert-circle');
+            image.src = state.lastCapturedDataUrl;
+        }
+
+        function renderCameraFaceStickerPicker() {
+            const picker = document.getElementById('camera-face-sticker-picker');
+            if (!picker) return;
+            if (!state.pbFaceStickers.length) {
+                picker.innerHTML = '<p class="col-span-6 text-[10px] text-plumLight">Stiker sedang dimuat...</p>';
+                return;
+            }
+            picker.innerHTML = state.pbFaceStickers.map(sticker => `
+                <button data-camera-sticker="${sticker.id}" onclick="setCameraImageSticker('${sticker.id}')" aria-label="Pilih stiker ${sticker.label}" class="rounded-xl bg-champagne border border-roseAccent/15 p-1 hover:bg-blushBg transition-colors">
+                    <img src="${sticker.dataUrl}" alt="${sticker.label}" class="w-full aspect-square object-contain">
+                </button>
+            `).join('');
+        }
+
+        function setCameraImageSticker(id) {
+            const sticker = state.pbFaceStickers.find(item => item.id === id);
+            if (!sticker) {
+                showToast('Stiker belum siap, coba lagi sebentar ya', 'alert-circle');
+                return;
+            }
+            state.cameraSelectedSticker = sticker;
+            document.querySelectorAll('[data-camera-sticker]').forEach(button => {
+                const selected = button.dataset.cameraSticker === id;
+                button.classList.toggle('ring-2', selected);
+                button.classList.toggle('ring-roseAccent', selected);
+            });
+            const hint = document.getElementById('camera-sticker-hint');
+            if (hint) hint.textContent = `Ketuk foto untuk menempelkan ${sticker.label}`;
+        }
+
+        function placeCameraSticker(event) {
+            if (!state.cameraSelectedSticker) {
+                showToast('Pilih stiker dulu, lalu ketuk posisi di foto', 'sparkles');
+                return;
+            }
+            const canvas = document.getElementById('camera-captured-canvas');
+            const rect = canvas.getBoundingClientRect();
+            const x = (event.clientX - rect.left) * canvas.width / rect.width;
+            const y = (event.clientY - rect.top) * canvas.height / rect.height;
+            state.cameraStickerUndo.push(canvas.toDataURL('image/png'));
+            if (state.cameraStickerUndo.length > 12) state.cameraStickerUndo.shift();
+            const image = new Image();
+            image.onload = () => {
+                const maxSize = Math.min(canvas.width * 0.24, 190);
+                const scale = Math.min(maxSize / image.naturalWidth, maxSize / image.naturalHeight);
+                const width = image.naturalWidth * scale;
+                const height = image.naturalHeight * scale;
+                canvas.getContext('2d').drawImage(image, x - width / 2, y - height / 2, width, height);
+                state.lastCapturedDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+            };
+            image.onerror = () => showToast('Stiker gagal dimuat', 'alert-circle');
+            image.src = state.cameraSelectedSticker.dataUrl;
+        }
+
+        function undoCameraSticker() {
+            const canvas = document.getElementById('camera-captured-canvas');
+            const previous = state.cameraStickerUndo.pop();
+            if (!canvas || !previous) {
+                showToast('Belum ada stiker untuk dibatalkan', 'undo');
+                return;
+            }
+            const image = new Image();
+            image.onload = () => {
+                const ctx = canvas.getContext('2d');
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(image, 0, 0);
+                state.lastCapturedDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+            };
+            image.src = previous;
         }
 
         function saveCapturedPhoto() {
@@ -1364,6 +1460,18 @@
                             </div>
                         </div>
 
+                        <!-- Start Sequence -->
+                        <div class="flex gap-2.5 mb-4">
+                            <button onclick="startPbSequence()" class="flex-1 bg-gradient-to-r from-roseAccent to-burgundy text-white py-3.5 rounded-2xl text-xs font-bold shadow-lg shadow-roseAccent/25 flex items-center justify-center gap-2">
+                                <i data-lucide="camera" class="w-4 h-4"></i>
+                                Mulai Foto (Timer 3 Detik • jeda 2 detik)
+                            </button>
+                            <label class="glass-card text-burgundy px-4 py-3.5 rounded-2xl text-xs font-bold flex items-center justify-center cursor-pointer" title="Upload Manual">
+                                <i data-lucide="upload" class="w-4 h-4"></i>
+                                <input type="file" accept="image/*" class="hidden" onchange="handlePbManualFile(event)">
+                            </label>
+                        </div>
+
                         <!-- Studio Controls -->
                         <div class="glass-card rounded-3xl p-3.5 space-y-3 mb-4">
                             <div>
@@ -1433,17 +1541,6 @@
                             </div>
                         </div>
 
-                        <!-- Start Sequence -->
-                        <div class="flex gap-2.5">
-                            <button onclick="startPbSequence()" class="flex-1 bg-gradient-to-r from-roseAccent to-burgundy text-white py-3.5 rounded-2xl text-xs font-bold shadow-lg shadow-roseAccent/25 flex items-center justify-center gap-2">
-                                <i data-lucide="camera" class="w-4 h-4"></i>
-                                Mulai Foto (                                Timer 3 Detik • jeda 2 detik)
-                            </button>
-                            <label class="glass-card text-burgundy px-4 py-3.5 rounded-2xl text-xs font-bold flex items-center justify-center cursor-pointer" title="Upload Manual">
-                                <i data-lucide="upload" class="w-4 h-4"></i>
-                                <input type="file" accept="image/*" class="hidden" onchange="handlePbManualFile(event)">
-                            </label>
-                        </div>
                     ` : `
                         <!-- Final Strip Showcase -->
                         <div class="glass-card rounded-3xl p-4 text-center mb-4">
@@ -1950,6 +2047,7 @@
             }
             state.pbFaceStickers = stickerList;
             if (state.activeTab === 'photobooth' && state.pbFinalDataUrl) renderCurrentTab();
+            if (!document.getElementById('modal-camera-preview').classList.contains('hidden')) renderCameraFaceStickerPicker();
         }
 
         function removeStickerSheetBackground(canvas, ctx) {
