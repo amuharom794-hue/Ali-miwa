@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Miwa & Ali — Our Little Times</title>
+    <!-- PWA Meta Tags (Android & iOS Full-Screen Standalone) -->
+    <meta name="theme-color" content="#E8B4BC">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Miwa & Ali">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display, Plus Jakarta Sans & Caveat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        champagne: '#FDF8F5',
+                        blushBg: '#FCE7EB',
+                        peachBg: '#F9E5D8',
+                        roseAccent: '#C85A72',
+                        roseSoft: '#E07A8F',
+                        burgundy: '#9E3B52',
+                        warmGold: '#D4A373',
+                        plum: '#3B2328',
+                        plumLight: '#7A545B',
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                        hand: ['"Caveat"', 'cursive'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: radial-gradient(circle at 15% 15%, #FCE7EB 0%, #FDF8F5 45%, #F9E5D8 100%);
+            color: #3B2328;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Romantic Shell Background */
+        .romantic-shell {
+            background: linear-gradient(165deg, #FDF8F5 0%, #FFF9FA 45%, #FCF1EC 100%);
+            box-shadow: 0 25px 60px -15px rgba(158, 59, 82, 0.16);
+        }
+
+        /* Glassmorphic Romantic Card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(200, 90, 114, 0.14);
+            box-shadow: 0 10px 30px -10px rgba(158, 59, 82, 0.09);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(200, 90, 114, 0.25); border-radius: 10px; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeInUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+        @keyframes floatPetal {
+            0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+            20% { opacity: 0.55; }
+            80% { opacity: 0.45; }
+            100% { transform: translateY(-65px) translateX(14px) rotate(22deg); opacity: 0; }
+        }
+        .ambient-heart {
+            position: absolute;
+            pointer-events: none;
+            animation: floatPetal 6s ease-in-out infinite;
+        }
+
+        @keyframes heartPop {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.35); }
+            100% { transform: scale(1); }
+        }
+        .heart-pop { animation: heartPop 0.35s ease-out; }
+
+        @keyframes confettiBurst {
+            0% { transform: translate(0, 0) scale(0.6) rotate(0deg); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(1.1) rotate(var(--rot)); opacity: 0; }
+        }
+        .confetti-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 120;
+            animation: confettiBurst 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes flash {
+            0% { opacity: 0.96; }
+            100% { opacity: 0; }
+        }
+        .camera-flash {
+            position: fixed;
+            inset: 0;
+            background: #FFF9FA;
+            z-index: 110;
+            pointer-events: none;
+            animation: flash 0.38s ease-out forwards;
+        }
+
+        /* Polaroid Scrapbook Styling */
+        .polaroid-card {
+            background: #FFFFFF;
+            padding: 10px 10px 14px 10px;
+            box-shadow: 0 10px 25px -6px rgba(59, 35, 40, 0.14), 0 2px 6px rgba(200, 90, 114, 0.08);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            position: relative;
+        }
+        .polaroid-card:hover {
+            transform: rotate(0deg) scale(1.02) !important;
+            z-index: 10;
+            box-shadow: 0 16px 32px -8px rgba(158, 59, 82, 0.2);
+        }
+        .washi-tape {
+            position: absolute;
+            top: -9px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-2deg);
+            width: 58px;
+            height: 18px;
+            opacity: 0.82;
+            border-radius: 2px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            z-index: 5;
+        }
+
+        /* Camera & Photobooth CSS Filters */
+        .filter-normal { filter: none; }
+        .filter-sunset { filter: sepia(0.24) saturate(1.25) contrast(1.04) brightness(1.03); }
+        .filter-blush { filter: brightness(1.07) contrast(0.94) saturate(1.08) hue-rotate(-8deg); }
+        .filter-vintage { filter: sepia(0.36) contrast(1.08) brightness(0.98) saturate(0.95); }
+        .filter-bw { filter: grayscale(1) contrast(1.18) brightness(1.02); }
+    </style>
+</head>
+<body class="min-h-screen flex justify-center">
+
+    <!-- App Container -->
+    <div id="app" class="w-full max-w-md romantic-shell min-h-screen flex flex-col relative border-x border-roseAccent/10 overflow-x-hidden">
+
+        <!-- Toast Notification -->
+        <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-plum/95 backdrop-blur-md text-champagne px-4 py-2.5 rounded-full text-xs font-semibold shadow-xl border border-warmGold/30 opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2 whitespace-nowrap">
+            <span id="toast-icon"></span>
+            <span id="toast-msg">Tersimpan</span>
+        </div>
+
+        <!-- Main Scrollable Content -->
+        <main id="main-content" class="flex-1 overflow-y-auto pb-28 px-5 pt-5">
+            <!-- Dynamic views rendered here -->
+        </main>
+
+        <!-- Floating Bottom Navigation Bar -->
+        <div class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-[416px] z-30">
+            <nav class="bg-white/88 backdrop-blur-xl border border-roseAccent/15 rounded-full px-2.5 py-2 shadow-[0_12px_35px_-8px_rgba(158,59,82,0.22)] flex items-center justify-between">
+                <button onclick="switchTab('wishlist')" id="nav-wishlist" class="nav-btn flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-full transition-all duration-300">
+                    <i data-lucide="heart" class="w-4 h-4"></i>
+                    <span class="nav-label text-xs font-semibold">Wishlist</span>
+                </button>
+                <button onclick="switchTab('kenangan')" id="nav-kenangan" class="nav-btn flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-full transition-all duration-300">
+                    <i data-lucide="images" class="w-4 h-4"></i>
+                    <span class="nav-label text-xs font-semibold">Kenangan</span>
+                </button>
+                <button onclick="switchTab('kamera')" id="nav-kamera" class="nav-btn flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-full transition-all duration-300">
+                    <i data-lucide="camera" class="w-4 h-4"></i>
+                    <span class="nav-label text-xs font-semibold">Kamera</span>
+                </button>
+                <button onclick="switchTab('photobooth')" id="nav-photobooth" class="nav-btn flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-full transition-all duration-300">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <span class="nav-label text-xs font-semibold">Booth</span>
+                </button>
+            </nav>
+        </div>
+
+    </div>
+
+    <!-- Modal: Add Wishlist -->
+    <div id="modal-add-wishlist" class="fixed inset-0 bg-plum/45 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-champagne w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl animate-fade-in border border-roseAccent/20">
+            <div class="flex justify-between items-center mb-4">
+                <div>
+                    <h3 class="font-serif text-xl font-bold text-plum">Wishlist Baru Kita</h3>
+                    <p class="text-[11px] text-plumLight">Tulis rencana manis berikutnya bareng Miwa</p>
+                </div>
+                <button onclick="closeModal('modal-add-wishlist')" class="p-1.5 rounded-full hover:bg-blushBg text-plumLight transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="form-add-wishlist" onsubmit="handleAddWishlist(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-plumLight mb-1">Rencana apa yang mau dilakukan? *</label>
+                    <input type="text" id="wl-title" required placeholder="Contoh: Piknik sore sambil ngopi bareng" class="w-full bg-white border border-roseAccent/25 rounded-2xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-roseAccent">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-plumLight mb-1">Kategori</label>
+                        <select id="wl-category" class="w-full bg-white border border-roseAccent/25 rounded-2xl px-3 py-2.5 text-sm focus:outline-none focus:border-roseAccent">
+                            <option value="Kuliner">Kuliner</option>
+                            <option value="Hangout">Hangout</option>
+                            <option value="Traveling">Traveling</option>
+                            <option value="Target Bareng">Target Bareng</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-plumLight mb-1">Target Tanggal</label>
+                        <input type="date" id="wl-date" class="w-full bg-white border border-roseAccent/25 rounded-2xl px-3 py-2.5 text-sm focus:outline-none focus:border-roseAccent">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-plumLight mb-1">Lokasi / Perkiraan Budget</label>
+                    <input type="text" id="wl-location" placeholder="Contoh: Puncak / Rp 150rb" class="w-full bg-white border border-roseAccent/25 rounded-2xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-roseAccent">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-plumLight mb-1">Catatan Manis</label>
+                    <textarea id="wl-note" rows="2" placeholder="Ide outfit senada atau detail seru lainnya..." class="w-full bg-white border border-roseAccent/25 rounded-2xl px-3.5 py-2 text-sm focus:outline-none focus:border-roseAccent resize-none"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-roseAccent to-burgundy text-white py-3 rounded-2xl font-semibold text-sm shadow-lg shadow-roseAccent/25 hover:opacity-95 transition-all mt-1">
+                    Simpan ke Wishlist ♥
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Random Date Picker -->
+    <div id="modal-random-picker" class="fixed inset-0 bg-plum/50 backdrop-blur-xs z-50 hidden items-center justify-center p-5">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-6 text-center shadow-2xl border border-roseAccent/20 animate-fade-in relative overflow-hidden">
+            <div class="absolute -top-10 -right-10 w-28 h-28 bg-blushBg rounded-full opacity-70 pointer-events-none"></div>
+            <div class="w-14 h-14 bg-gradient-to-br from-blushBg to-peachBg rounded-2xl flex items-center justify-center mx-auto mb-3 text-roseAccent shadow-inner">
+                <i data-lucide="dices" class="w-7 h-7"></i>
+            </div>
+            <p class="text-[11px] font-bold uppercase tracking-widest text-warmGold mb-1">Takdir Kencan Hari Ini</p>
+            <h3 id="random-wl-title" class="font-serif italic text-2xl font-bold text-plum mb-2 leading-snug">Memilih...</h3>
+            <p id="random-wl-meta" class="text-xs text-plumLight mb-6"></p>
+            <div class="flex gap-2.5">
+                <button onclick="pickRandomWishlist()" class="flex-1 bg-blushBg/70 text-burgundy py-2.5 rounded-2xl text-xs font-bold hover:bg-blushBg transition-colors">
+                    Acak Lagi
+                </button>
+                <button onclick="closeModal('modal-random-picker')" class="flex-1 bg-gradient-to-r from-roseAccent to-burgundy text-white py-2.5 rounded-2xl text-xs font-bold shadow-md">
+                    Gas Yuk! ♥
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Upload Media -->
+    <div id="modal-upload-media" class="fixed inset-0 bg-plum/45 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-champagne w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl animate-fade-in border border-roseAccent/20">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-serif text-xl font-bold text-plum">Simpan Kenangan Baru</h3>
+                <button onclick="closeModal('modal-upload-media')" class="p-1.5 rounded-full hover:bg-blushBg text-plumLight">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="handleManualUpload(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-plumLight mb-1">Tautkan ke Wishlist</label>
+                    <select id="upload-wl-id" required class="w-full bg-white border border-roseAccent/25 rounded-2xl px-3 py-2.5 text-sm focus:outline-none focus:border-roseAccent"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-plumLight mb-1">Pilih Foto atau Video Pendek</label>
+                    <input type="file" id="upload-files" accept="image/*,video/*" multiple required class="w-full bg-white border border-dashed border-roseAccent/50 rounded-2xl px-3 py-3 text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blushBg file:text-burgundy">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-plumLight mb-1">Tanggal Momen</label>
+                        <input type="date" id="upload-date" class="w-full bg-white border border-roseAccent/25 rounded-2xl px-3 py-2 text-xs focus:outline-none focus:border-roseAccent">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-plumLight mb-1">Caption Polaroid</label>
+                        <input type="text" id="upload-caption" placeholder="Hari paling manis..." class="w-full bg-white border border-roseAccent/25 rounded-2xl px-3 py-2 text-xs focus:outline-none focus:border-roseAccent">
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-roseAccent to-burgundy text-white py-3 rounded-2xl font-semibold text-sm shadow-lg shadow-roseAccent/20">
+                    Simpan ke Album Kenangan
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Camera Preview & Save -->
+    <div id="modal-camera-preview" class="fixed inset-0 bg-plum/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-4 shadow-2xl animate-fade-in border border-roseAccent/20">
+            <img id="camera-captured-img" src="" class="w-full rounded-2xl mb-3 shadow-md max-h-[58vh] object-contain bg-champagne">
+            <input type="text" id="camera-caption-input" placeholder="Tulis caption manis untuk Polaroid ini..." class="w-full bg-champagne border border-roseAccent/25 rounded-2xl px-3.5 py-2.5 text-sm mb-3 focus:outline-none focus:border-roseAccent font-hand text-lg">
+            <div class="flex gap-2.5">
+                <button onclick="closeModal('modal-camera-preview')" class="flex-1 bg-blushBg/70 text-burgundy py-2.5 rounded-2xl text-xs font-bold">Ulangi</button>
+                <button onclick="saveCapturedPhoto()" class="flex-1 bg-gradient-to-r from-roseAccent to-burgundy text-white py-2.5 rounded-2xl text-xs font-bold shadow-md">Simpan ke Album ♥</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Lightbox Gallery Viewer -->
+    <div id="modal-lightbox" class="fixed inset-0 bg-plum/95 backdrop-blur-md z-50 hidden flex-col items-center justify-center p-5">
+        <div class="w-full max-w-md flex justify-between items-center mb-3">
+            <span id="lightbox-wl-tag" class="text-[11px] font-semibold px-3 py-1 rounded-full bg-white/15 text-champagne"></span>
+            <div class="flex items-center gap-2">
+                <button id="lightbox-delete-btn" class="text-white/80 hover:text-roseSoft bg-white/10 p-2 rounded-full transition-colors" title="Hapus Kenangan">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+                <button onclick="closeModal('modal-lightbox')" class="text-white/80 hover:text-white bg-white/10 p-2 rounded-full transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+        <div id="lightbox-content" class="max-w-full max-h-[68vh] flex items-center justify-center rounded-2xl overflow-hidden shadow-2xl"></div>
+        <div class="mt-4 text-center max-w-md">
+            <p id="lightbox-caption" class="font-hand text-2xl text-white"></p>
+            <p id="lightbox-date" class="text-white/60 text-xs mt-1"></p>
+        </div>
+    </div>
+
+    <!-- Modal: Install App Guide (PWA) -->
+    <div id="modal-install-pwa" class="fixed inset-0 bg-plum/50 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-champagne w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl animate-fade-in border border-roseAccent/20 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <div class="flex items-center gap-3">
+                    <img id="pwa-icon-preview" src="" alt="Miwa & Ali Icon" class="w-11 h-11 rounded-2xl shadow-md border border-roseAccent/20 bg-blushBg">
+                    <div>
+                        <h3 class="font-serif text-xl font-bold text-plum leading-tight">Install di HP Kamu</h3>
+                        <p class="text-[11px] text-plumLight">Tanpa Play Store / App Store</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('modal-install-pwa')" class="p-1.5 rounded-full hover:bg-blushBg text-plumLight transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Native Prompt Button (Shown if browser supports beforeinstallprompt) -->
+            <button id="btn-native-install" onclick="triggerNativeInstall()" class="hidden w-full mb-4 bg-gradient-to-r from-roseAccent to-burgundy text-white py-3 rounded-2xl font-bold text-xs shadow-lg shadow-roseAccent/25 flex items-center justify-center gap-2">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                Pasang Aplikasi Sekarang
+            </button>
+
+            <!-- Tabs: Android / iPhone / APK -->
+            <div class="space-y-3">
+                <div class="glass-card rounded-2xl p-3.5">
+                    <div class="flex items-center gap-2 mb-1.5">
+                        <span class="w-6 h-6 rounded-full bg-blushBg text-burgundy flex items-center justify-center text-xs font-bold">1</span>
+                        <h4 class="text-xs font-bold text-plum">Android (Google Chrome)</h4>
+                    </div>
+                    <ol class="text-[11px] text-plumLight space-y-1 pl-8 list-decimal">
+                        <li>Buka aplikasi ini di <b>Google Chrome</b>.</li>
+                        <li>Ketuk ikon titik tiga (<b>⋮</b>) di pojok kanan atas.</li>
+                        <li>Pilih <b>"Tambahkan ke layar utama"</b> atau <b>"Install aplikasi"</b>.</li>
+                        <li>Ketuk <b>Install</b> — ikon <b>M ♥ A</b> langsung muncul di HP!</li>
+                    </ol>
+                </div>
+
+                <div class="glass-card rounded-2xl p-3.5">
+                    <div class="flex items-center gap-2 mb-1.5">
+                        <span class="w-6 h-6 rounded-full bg-peachBg text-plum flex items-center justify-center text-xs font-bold">2</span>
+                        <h4 class="text-xs font-bold text-plum">iPhone / iOS (Safari)</h4>
+                    </div>
+                    <ol class="text-[11px] text-plumLight space-y-1 pl-8 list-decimal">
+                        <li>Buka aplikasi ini lewat <b>Safari</b>.</li>
+                        <li>Ketuk tombol <b>Bagikan (Share)</b> di bagian bawah.</li>
+                        <li>Pilih <b>"Tambah ke Layar Utama"</b> (Add to Home Screen).</li>
+                        <li>Ketuk <b>Tambah</b> di pojok kanan atas.</li>
+                    </ol>
+                </div>
+
+                <div class="glass-card rounded-2xl p-3.5">
+                    <div class="flex items-center gap-2 mb-1.5">
+                        <span class="w-6 h-6 rounded-full bg-white text-warmGold flex items-center justify-center text-xs font-bold border border-warmGold/30">3</span>
+                        <h4 class="text-xs font-bold text-plum">Mau Jadi File .APK?</h4>
+                    </div>
+                    <p class="text-[11px] text-plumLight pl-8 leading-relaxed">
+                        Unduh file HTML di bawah, lalu <i>drag & drop</i> ke <b>Netlify Drop</b> atau <b>GitHub Pages</b> biar punya link sendiri untuk Ali & Miwa. Kalau mau file <b>.apk</b>, tinggal masukkan link tersebut ke <b>PWABuilder.com</b>.
+                    </p>
+                </div>
+            </div>
+
+            <div class="mt-4 space-y-2">
+                <button onclick="downloadStandaloneHTML()" class="w-full bg-plum text-champagne py-3 rounded-2xl text-xs font-bold flex items-center justify-center gap-2 hover:opacity-95 transition-all">
+                    <i data-lucide="file-code" class="w-4 h-4 text-warmGold"></i>
+                    Download File HTML Mandiri
+                </button>
+                <button onclick="closeModal('modal-install-pwa')" class="w-full bg-blushBg/60 text-burgundy py-2.5 rounded-2xl text-xs font-bold">
+                    Tutup Panduan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden Helper Canvas -->
+    <canvas id="helper-canvas" class="hidden"></canvas>
+
+    <script>
+        // ==========================================
+        // PLACEHOLDER ROMANTIC SVG MEMORIES
+        // ==========================================
+        const SVG_MEMORY_1 = 'data:image/svg+xml;utf8,' + encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320">
+                <defs>
+                    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#FCE7EB"/>
+                        <stop offset="55%" stop-color="#F9E5D8"/>
+                        <stop offset="100%" stop-color="#E8C5B8"/>
+                    </linearGradient>
+                </defs>
+                <rect width="400" height="320" fill="url(#g1)"/>
+                <circle cx="315" cy="75" r="42" fill="#FFF7F2" opacity="0.7"/>
+                <path d="M0 245 Q120 205 230 238 T400 225 L400 320 L0 320 Z" fill="#C85A72" opacity="0.18"/>
+                <path d="M0 270 Q150 240 280 265 T400 255 L400 320 L0 320 Z" fill="#9E3B52" opacity="0.22"/>
+                <g transform="translate(200, 145)">
+                    <path d="M0 28 C-28 5 -44 -14 -24 -32 C-12 -42 0 -28 0 -20 C0 -28 12 -42 24 -32 C44 -14 28 5 0 28 Z" fill="#C85A72"/>
+                    <circle cx="-42" cy="-28" r="5" fill="#D4A373" opacity="0.7"/>
+                    <circle cx="48" cy="-18" r="4" fill="#E07A8F" opacity="0.7"/>
+                    <circle cx="32" cy="-48" r="3" fill="#FFF" opacity="0.8"/>
+                </g>
+                <text x="200" y="218" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="22" fill="#3B2328">Ali &amp; Miwa</text>
+                <text x="200" y="242" text-anchor="middle" font-family="sans-serif" font-size="11" letter-spacing="2" fill="#7A545B">GOLDEN HOUR COFFEE DATE</text>
+            </svg>
+        `);
+
+        const SVG_MEMORY_2 = 'data:image/svg+xml;utf8,' + encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320">
+                <defs>
+                    <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#3B2328"/>
+                        <stop offset="100%" stop-color="#7A3B4B"/>
+                    </linearGradient>
+                </defs>
+                <rect width="400" height="320" fill="url(#g2)"/>
+                <circle cx="70" cy="60" r="2" fill="#FFF" opacity="0.8"/>
+                <circle cx="130" cy="40" r="1.5" fill="#D4A373" opacity="0.9"/>
+                <circle cx="290" cy="55" r="2.5" fill="#FFF" opacity="0.7"/>
+                <circle cx="340" cy="95" r="1.5" fill="#FCE7EB" opacity="0.8"/>
+                <rect x="85" y="70" width="230" height="175" rx="14" fill="#FDF8F5" opacity="0.96"/>
+                <rect x="103" y="88" width="90" height="110" rx="6" fill="#FCE7EB"/>
+                <rect x="207" y="88" width="90" height="110" rx="6" fill="#F9E5D8"/>
+                <text x="148" y="150" text-anchor="middle" font-size="28" fill="#C85A72">♥</text>
+                <text x="252" y="150" text-anchor="middle" font-size="28" fill="#D4A373">✦</text>
+                <text x="200" y="228" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="16" fill="#3B2328">Self-Booth Memories</text>
+            </svg>
+        `);
+
+        // ==========================================
+        // STATE & INITIAL DATA
+        // ==========================================
+        const STORAGE_KEY_WL = 'miwa_ali_romantic_wl_v2';
+        const STORAGE_KEY_MEDIA = 'miwa_ali_romantic_media_v2';
+
+        const DEFAULT_WISHLISTS = [
+            { id: 'wl-1', title: 'Nonton Bioskop & Sesi Photobooth', category: 'Hangout', location: 'Bioskop & Self-Photo Studio', note: 'Pakai outfit senada nuansa krem & dusty rose', targetDate: '2026-12-20', completed: true },
+            { id: 'wl-2', title: 'Piknik Sore Sambil Ngopi', category: 'Hangout', location: 'Taman / Bukit Sejuk', note: 'Bawa kopi susu favorit & playlist santai', targetDate: '2026-12-22', completed: true },
+            { id: 'wl-3', title: 'Hunting Kuliner Pedas Baru', category: 'Kuliner', location: 'Sekitar Cipanas / Bandung', note: 'Wajib pesan es teh manis biar nggak kepedesan', targetDate: '2026-12-27', completed: false },
+            { id: 'wl-4', title: 'Masak Bareng di Rumah', category: 'Kuliner', location: 'Dapur Kita', note: 'Bikin pasta creamy & dessert manis bareng', targetDate: '2027-01-02', completed: false },
+            { id: 'wl-5', title: 'Staycation Akhir Pekan', category: 'Traveling', location: 'Villa Pemandangan Alam', note: 'Quality time tanpa HP & bikin jurnal bareng', targetDate: '2027-01-16', completed: false },
+            { id: 'wl-6', title: 'Bikin Scrapbook Fisik 1 Tahun', category: 'Target Bareng', location: 'Di Rumah', note: 'Cetak semua foto strip dari aplikasi ini', targetDate: '2027-02-14', completed: false },
+        ];
+
+        const DEFAULT_MEDIA = [
+            { id: 'm-init-1', wishlistId: 'wl-2', type: 'image', dataUrl: SVG_MEMORY_1, caption: 'Ngopi sore paling tenang bareng Miwa ♥', date: '2026-12-12' },
+            { id: 'm-init-2', wishlistId: 'wl-1', type: 'image', dataUrl: SVG_MEMORY_2, caption: 'Gaya lucu di photobooth habis nonton ✨', date: '2026-12-18' }
+        ];
+
+        let state = {
+            activeTab: 'wishlist',
+            categoryFilter: 'Semua',
+            galleryFilter: 'Semua',
+            wishlists: [],
+            media: [],
+            // Camera
+            cameraStream: null,
+            facingMode: 'user',
+            linkedWishlistId: 'wl-1',
+            cameraFilter: 'sunset', // normal, sunset, blush, vintage, bw
+            polaroidOverlay: true,
+            lastCapturedDataUrl: null,
+            // Photobooth
+            pbLayout: '1x3', // 1x3, 1x4, 2x2
+            pbTheme: 'blush', // blush, newspaper, scrapbook, midnight
+            pbFilter: 'blush', // normal, sunset, blush, vintage, bw
+            pbStamp: true,
+            pbShots: [],
+            pbIsCounting: false,
+            pbFinalDataUrl: null,
+            pbStream: null,
+            // PWA Install
+            deferredPrompt: null,
+            pwaBannerDismissed: false,
+            appIconDataUrl: '',
+        };
+
+        function loadState() {
+            try {
+                const wl = localStorage.getItem(STORAGE_KEY_WL);
+                state.wishlists = wl ? JSON.parse(wl) : [...DEFAULT_WISHLISTS];
+                const med = localStorage.getItem(STORAGE_KEY_MEDIA);
+                state.media = med ? JSON.parse(med) : [...DEFAULT_MEDIA];
+                if (state.wishlists.length > 0) state.linkedWishlistId = state.wishlists[0].id;
+            } catch (e) {
+                state.wishlists = [...DEFAULT_WISHLISTS];
+                state.media = [...DEFAULT_MEDIA];
+            }
+        }
+
+        function saveWishlists() {
+            try { localStorage.setItem(STORAGE_KEY_WL, JSON.stringify(state.wishlists)); } catch (e) {}
+        }
+
+        function saveMedia() {
+            try { localStorage.setItem(STORAGE_KEY_MEDIA, JSON.stringify(state.media)); } catch (e) {
+                showToast('Memori browser penuh, hapus sebagian foto lama ya', 'alert-circle');
+            }
+        }
+
+        // ==========================================
+        // UTILITIES & CELEBRATION EFFECTS
+        // ==========================================
+        function showToast(msg, icon = 'heart') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            document.getElementById('toast-icon').innerHTML = `<i data-lucide="${icon}" class="w-3.5 h-3.5 text-roseSoft fill-roseSoft"></i>`;
+            lucide.createIcons();
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            toast.classList.add('opacity-100');
+            setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 2600);
+        }
+
+        function triggerHeartConfetti(x, y) {
+            const symbols = ['♥', '♡', '✨', '🌸'];
+            const colors = ['#C85A72', '#E07A8F', '#D4A373', '#9E3B52'];
+            for (let i = 0; i < 18; i++) {
+                const p = document.createElement('span');
+                p.className = 'confetti-particle';
+                p.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                p.style.left = x + 'px';
+                p.style.top = y + 'px';
+                p.style.color = colors[Math.floor(Math.random() * colors.length)];
+                p.style.fontSize = (12 + Math.random() * 12) + 'px';
+                const angle = (Math.PI * 2 * i) / 18 + (Math.random() * 0.4);
+                const dist = 45 + Math.random() * 85;
+                p.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+                p.style.setProperty('--ty', `${Math.sin(angle) * dist - 35}px`);
+                p.style.setProperty('--rot', `${(Math.random() - 0.5) * 140}deg`);
+                document.body.appendChild(p);
+                setTimeout(() => p.remove(), 1000);
+            }
+        }
+
+        function triggerFlash() {
+            const flash = document.createElement('div');
+            flash.className = 'camera-flash';
+            document.body.appendChild(flash);
+            setTimeout(() => flash.remove(), 400);
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        function formatDateID(dateStr) {
+            if (!dateStr) return '';
+            const d = new Date(dateStr);
+            if (isNaN(d)) return dateStr;
+            return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+
+        function stopAllStreams() {
+            if (state.cameraStream) {
+                state.cameraStream.getTracks().forEach(t => t.stop());
+                state.cameraStream = null;
+            }
+            if (state.pbStream) {
+                state.pbStream.getTracks().forEach(t => t.stop());
+                state.pbStream = null;
+            }
+        }
+
+        function getCanvasFilterStr(f) {
+            if (f === 'sunset') return 'sepia(0.24) saturate(1.25) contrast(1.04) brightness(1.03)';
+            if (f === 'blush') return 'brightness(1.07) contrast(0.94) saturate(1.08) hue-rotate(-8deg)';
+            if (f === 'vintage') return 'sepia(0.36) contrast(1.08) brightness(0.98) saturate(0.95)';
+            if (f === 'bw') return 'grayscale(1) contrast(1.18) brightness(1.02)';
+            return 'none';
+        }
+
+        // ==========================================
+        // NAVIGATION
+        // ==========================================
+        function switchTab(tab) {
+            stopAllStreams();
+            state.activeTab = tab;
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-gradient-to-r', 'from-roseAccent', 'to-burgundy', 'text-white', 'shadow-md');
+                btn.classList.add('text-plumLight');
+            });
+            const activeBtn = document.getElementById(`nav-${tab}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-plumLight');
+                activeBtn.classList.add('bg-gradient-to-r', 'from-roseAccent', 'to-burgundy', 'text-white', 'shadow-md');
+            }
+            renderCurrentTab();
+        }
+
+        function renderCurrentTab() {
+            const container = document.getElementById('main-content');
+            if (state.activeTab === 'wishlist') renderWishlistTab(container);
+            else if (state.activeTab === 'kenangan') renderKenanganTab(container);
+            else if (state.activeTab === 'kamera') renderKameraTab(container);
+            else if (state.activeTab === 'photobooth') renderPhotoboothTab(container);
+            lucide.createIcons();
+            container.scrollTop = 0;
+        }
+
+        // ==========================================
+        // TAB 1: WISHLIST (BERANDA)
+        // ==========================================
+        function renderWishlistTab(container) {
+            const total = state.wishlists.length;
+            const done = state.wishlists.filter(w => w.completed).length;
+            const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+            const categories = ['Semua', 'Kuliner', 'Hangout', 'Traveling', 'Target Bareng'];
+
+            const filtered = state.categoryFilter === 'Semua'
+                ? state.wishlists
+                : state.wishlists.filter(w => w.category === state.categoryFilter);
+
+            container.innerHTML = `
+                <div class="animate-fade-in">
+                    <!-- Romantic Hero Card -->
+                    <div class="relative rounded-[28px] p-5 mb-5 overflow-hidden bg-gradient-to-br from-[#FFF5F7] via-[#FCE7EB] to-[#F9E5D8] border border-roseAccent/20 shadow-[0_14px_35px_-12px_rgba(200,90,114,0.25)]">
+                        <!-- Ambient Floating Hearts -->
+                        <span class="ambient-heart text-roseSoft/50 text-sm" style="left: 14%; bottom: 10%; animation-delay: 0s;">♥</span>
+                        <span class="ambient-heart text-warmGold/60 text-xs" style="left: 82%; bottom: 18%; animation-delay: 1.8s;">✦</span>
+                        <span class="ambient-heart text-roseAccent/40 text-base" style="left: 65%; bottom: 8%; animation-delay: 3.4s;">♡</span>
+
+                        <div class="relative z-10">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-burgundy bg-white/70 px-3 py-1 rounded-full border border-roseAccent/15">
+                                    <i data-lucide="sparkles" class="w-3 h-3 text-warmGold"></i>
+                                    Our Little Times
+                                </span>
+                                <button onclick="openInstallModal()" class="inline-flex items-center gap-1 text-[10px] font-bold text-white bg-gradient-to-r from-roseAccent to-burgundy px-3 py-1 rounded-full shadow-sm hover:opacity-95 active:scale-95 transition-all">
+                                    <i data-lucide="smartphone" class="w-3 h-3"></i>
+                                    Install di HP
+                                </button>
+                            </div>
+
+                            <h1 class="font-serif italic text-3xl font-bold text-plum tracking-tight flex items-center gap-2 mt-1">
+                                Ali <span class="text-roseAccent not-italic text-2xl">♥</span> Miwa
+                            </h1>
+                            <p class="text-xs text-plumLight mt-1 leading-relaxed">
+                                "Setiap centang kecil adalah satu lagi cerita manis yang kita simpan berdua."
+                            </p>
+
+                            <!-- Glowing Love-Meter Progress -->
+                            <div class="mt-4 bg-white/75 backdrop-blur-sm rounded-2xl p-3 border border-white">
+                                <div class="flex justify-between items-center mb-1.5">
+                                    <span class="text-[11px] font-semibold text-plumLight">Love-Meter Wishlist</span>
+                                    <span class="text-[11px] font-bold text-burgundy">${done} dari ${total} Tercapai (${pct}%)</span>
+                                </div>
+                                <div class="w-full bg-blushBg h-2.5 rounded-full overflow-hidden">
+                                    <div class="bg-gradient-to-r from-roseSoft via-roseAccent to-warmGold h-full rounded-full transition-all duration-700 shadow-[0_0_12px_rgba(200,90,114,0.5)]" style="width: ${pct}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Subtle Dismissible Install Banner -->
+                    ${!state.pwaBannerDismissed ? `
+                    <div class="glass-card rounded-2xl px-3.5 py-2.5 mb-4 flex items-center justify-between gap-2 border border-roseAccent/20">
+                        <div class="flex items-center gap-2.5 min-w-0 cursor-pointer" onclick="openInstallModal()">
+                            <div class="w-8 h-8 rounded-xl bg-blushBg flex items-center justify-center text-roseAccent shrink-0">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-[11px] font-bold text-plum truncate">Pasang di Layar Utama HP</p>
+                                <p class="text-[10px] text-plumLight truncate">Buka full-screen tanpa Play Store / App Store</p>
+                            </div>
+                        </div>
+                        <button onclick="dismissInstallBanner()" class="text-plumLight/50 hover:text-burgundy p-1 shrink-0" title="Tutup">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    ` : ''}
+
+                    <!-- Action Bar -->
+                    <div class="grid grid-cols-2 gap-2.5 mb-4">
+                        <button onclick="pickRandomWishlist()" class="glass-card rounded-2xl py-3 px-3 text-xs font-bold text-burgundy flex items-center justify-center gap-2 hover:bg-white transition-all active:scale-98">
+                            <i data-lucide="dices" class="w-4 h-4 text-roseAccent"></i>
+                            Bingung Ngapain?
+                        </button>
+                        <button onclick="openAddWishlistModal()" class="bg-gradient-to-r from-roseAccent to-burgundy text-white rounded-2xl py-3 px-3 text-xs font-bold flex items-center justify-center gap-1.5 shadow-lg shadow-roseAccent/25 hover:opacity-95 transition-all active:scale-98">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            Tambah Wishlist
+                        </button>
+                    </div>
+
+                    <!-- Category Pills -->
+                    <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-3">
+                        ${categories.map(cat => `
+                            <button onclick="setCategoryFilter('${cat}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${state.categoryFilter === cat ? 'bg-plum text-champagne shadow-sm' : 'bg-white/80 text-plumLight border border-roseAccent/15'}">
+                                ${cat}
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <!-- Wishlist Cards -->
+                    <div class="space-y-3">
+                        ${filtered.length === 0 ? `
+                            <div class="glass-card rounded-3xl py-10 text-center">
+                                <p class="text-xs text-plumLight">Belum ada wishlist di kategori ini.</p>
+                            </div>
+                        ` : filtered.map(wl => {
+                            const mediaCount = state.media.filter(m => m.wishlistId === wl.id).length;
+                            return `
+                            <div class="glass-card rounded-3xl p-4 transition-all ${wl.completed ? 'bg-white/60 border-roseAccent/25' : ''}">
+                                <div class="flex items-start gap-3">
+                                    <!-- Heart Checkbox -->
+                                    <button onclick="toggleWishlist(event, '${wl.id}')" class="mt-0.5 shrink-0 w-7 h-7 rounded-full flex items-center justify-center transition-all ${wl.completed ? 'bg-roseAccent text-white shadow-md shadow-roseAccent/30 heart-pop' : 'bg-blushBg/70 text-roseAccent/50 hover:bg-blushBg'}">
+                                        <i data-lucide="heart" class="w-3.5 h-3.5 ${wl.completed ? 'fill-white' : ''}"></i>
+                                    </button>
+
+                                    <div class="flex-1 min-w-0">
+                                        <div class="flex items-center justify-between gap-2 mb-1">
+                                            <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blushBg/80 text-burgundy">${wl.category}</span>
+                                            <span class="text-[10px] font-bold ${wl.completed ? 'text-roseAccent' : 'text-warmGold'}">
+                                                ${wl.completed ? '♥ Tercapai' : '✦ Rencana'}
+                                            </span>
+                                        </div>
+
+                                        <h3 class="font-semibold text-sm text-plum leading-snug ${wl.completed ? 'line-through opacity-65' : ''}">${wl.title}</h3>
+                                        ${wl.location ? `<p class="text-[11px] text-plumLight mt-1 flex items-center gap-1"><i data-lucide="map-pin" class="w-3 h-3 text-roseSoft"></i> ${wl.location}</p>` : ''}
+                                        ${wl.note ? `<p class="font-hand text-base text-plumLight/90 mt-1 leading-tight">"${wl.note}"</p>` : ''}
+
+                                        <!-- Quick Actions -->
+                                        <div class="flex items-center gap-2 mt-3 pt-2.5 border-t border-roseAccent/10">
+                                            <button onclick="openCameraFor('${wl.id}')" class="flex items-center gap-1 text-[11px] font-semibold text-burgundy bg-blushBg/60 hover:bg-blushBg px-2.5 py-1.5 rounded-xl transition-colors">
+                                                <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                                                Foto Sekarang
+                                            </button>
+                                            <button onclick="openAlbumFor('${wl.id}')" class="flex items-center gap-1 text-[11px] font-semibold text-plumLight bg-champagne hover:bg-peachBg/50 px-2.5 py-1.5 rounded-xl border border-roseAccent/10 transition-colors">
+                                                <i data-lucide="images" class="w-3.5 h-3.5 text-warmGold"></i>
+                                                Album (${mediaCount})
+                                            </button>
+                                            <button onclick="deleteWishlist('${wl.id}')" class="ml-auto text-plumLight/40 hover:text-burgundy p-1 transition-colors" title="Hapus">
+                                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function setCategoryFilter(cat) {
+            state.categoryFilter = cat;
+            renderCurrentTab();
+        }
+
+        function toggleWishlist(evt, id) {
+            const wl = state.wishlists.find(w => w.id === id);
+            if (!wl) return;
+            wl.completed = !wl.completed;
+            saveWishlists();
+            if (wl.completed) {
+                const rect = evt.currentTarget.getBoundingClientRect();
+                triggerHeartConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2);
+                showToast('Yeay! Satu wishlist manis tercapai ♥', 'sparkles');
+            }
+            renderCurrentTab();
+        }
+
+        function deleteWishlist(id) {
+            state.wishlists = state.wishlists.filter(w => w.id !== id);
+            saveWishlists();
+            renderCurrentTab();
+            showToast('Wishlist dihapus', 'trash-2');
+        }
+
+        function openAddWishlistModal() {
+            document.getElementById('form-add-wishlist').reset();
+            openModal('modal-add-wishlist');
+        }
+
+        function handleAddWishlist(e) {
+            e.preventDefault();
+            state.wishlists.unshift({
+                id: 'wl-' + Date.now(),
+                title: document.getElementById('wl-title').value.trim(),
+                category: document.getElementById('wl-category').value,
+                targetDate: document.getElementById('wl-date').value,
+                location: document.getElementById('wl-location').value.trim(),
+                note: document.getElementById('wl-note').value.trim(),
+                completed: false
+            });
+            saveWishlists();
+            closeModal('modal-add-wishlist');
+            renderCurrentTab();
+            showToast('Wishlist baru ditambahkan! ♥');
+        }
+
+        function pickRandomWishlist() {
+            const pending = state.wishlists.filter(w => !w.completed);
+            if (pending.length === 0) {
+                showToast('Semua wishlist sudah tercapai! Tambah lagi yuk ♥');
+                return;
+            }
+            const pick = pending[Math.floor(Math.random() * pending.length)];
+            document.getElementById('random-wl-title').textContent = pick.title;
+            document.getElementById('random-wl-meta').textContent = `${pick.category}${pick.location ? ' • ' + pick.location : ''}`;
+            openModal('modal-random-picker');
+        }
+
+        function openAlbumFor(id) {
+            state.galleryFilter = id;
+            switchTab('kenangan');
+        }
+
+        function openCameraFor(id) {
+            state.linkedWishlistId = id;
+            switchTab('kamera');
+        }
+
+        // ==========================================
+        // TAB 2: KENANGAN (POLAROID SCRAPBOOK)
+        // ==========================================
+        function renderKenanganTab(container) {
+            const filtered = state.galleryFilter === 'Semua'
+                ? state.media
+                : state.media.filter(m => m.wishlistId === state.galleryFilter);
+
+            const tapeColors = ['#F4C2C2', '#EED6C4', '#E5D1FA', '#F7D9C4'];
+
+            container.innerHTML = `
+                <div class="animate-fade-in">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h2 class="font-serif italic text-2xl font-bold text-plum">Album Kenangan</h2>
+                            <p class="text-xs text-plumLight">${state.media.length} potret manis tersimpan</p>
+                        </div>
+                        <button onclick="openUploadMediaModal()" class="bg-gradient-to-r from-roseAccent to-burgundy text-white px-3.5 py-2 rounded-2xl text-xs font-bold flex items-center gap-1.5 shadow-md shadow-roseAccent/25">
+                            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                            Upload
+                        </button>
+                    </div>
+
+                    <!-- Filter Bar -->
+                    <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-5">
+                        <button onclick="setGalleryFilter('Semua')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold ${state.galleryFilter === 'Semua' ? 'bg-plum text-champagne' : 'bg-white/80 text-plumLight border border-roseAccent/15'}">
+                            Semua Momen
+                        </button>
+                        ${state.wishlists.map(wl => `
+                            <button onclick="setGalleryFilter('${wl.id}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold ${state.galleryFilter === wl.id ? 'bg-plum text-champagne' : 'bg-white/80 text-plumLight border border-roseAccent/15'}">
+                                ${wl.title.slice(0, 18)}${wl.title.length > 18 ? '...' : ''}
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    ${filtered.length === 0 ? `
+                        <div class="glass-card rounded-3xl py-14 px-6 text-center">
+                            <i data-lucide="images" class="w-10 h-10 text-roseSoft mx-auto mb-2"></i>
+                            <p class="text-sm font-bold text-plum">Belum ada kenangan di sini</p>
+                            <p class="text-xs text-plumLight mt-1 mb-4">Yuk abadikan momen manis lewat Kamera atau Photobooth!</p>
+                            <button onclick="switchTab('kamera')" class="bg-blushBg text-burgundy px-4 py-2 rounded-xl text-xs font-bold">Buka Kamera</button>
+                        </div>
+                    ` : `
+                        <div class="grid grid-cols-2 gap-4 px-1 pt-2">
+                            ${filtered.map((item, idx) => {
+                                const wl = state.wishlists.find(w => w.id === item.wishlistId);
+                                const tilt = idx % 2 === 0 ? '-1.6deg' : '1.6deg';
+                                const tape = tapeColors[idx % tapeColors.length];
+                                return `
+                                <div class="polaroid-card rounded-sm cursor-pointer" style="transform: rotate(${tilt})" onclick="openLightbox('${item.id}')">
+                                    <div class="washi-tape" style="background-color: ${tape};"></div>
+                                    <div class="relative aspect-square bg-champagne overflow-hidden mb-2">
+                                        ${item.type === 'video'
+                                            ? `<video src="${item.dataUrl}" class="w-full h-full object-cover"></video><div class="absolute inset-0 flex items-center justify-center bg-plum/25"><i data-lucide="play-circle" class="w-8 h-8 text-white"></i></div>`
+                                            : `<img src="${item.dataUrl}" class="w-full h-full object-cover">`
+                                        }
+                                    </div>
+                                    <p class="font-hand text-[17px] leading-tight text-plum line-clamp-2 min-h-[2.1rem]">${item.caption || 'Momen manis bareng ♥'}</p>
+                                    <div class="flex items-center justify-between mt-1.5 pt-1 border-t border-blushBg">
+                                        <span class="text-[9px] font-bold text-roseAccent truncate max-w-[82px]">${wl ? wl.title : 'Random'}</span>
+                                        <span class="text-[9px] text-plumLight/70">${formatDateID(item.date)}</span>
+                                    </div>
+                                </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+
+        function setGalleryFilter(id) {
+            state.galleryFilter = id;
+            renderCurrentTab();
+        }
+
+        function openUploadMediaModal() {
+            const select = document.getElementById('upload-wl-id');
+            select.innerHTML = `<option value="random">Momen Random Bareng</option>` +
+                state.wishlists.map(w => `<option value="${w.id}">${w.title}</option>`).join('');
+            document.getElementById('upload-files').value = '';
+            document.getElementById('upload-caption').value = '';
+            document.getElementById('upload-date').value = new Date().toISOString().split('T')[0];
+            openModal('modal-upload-media');
+        }
+
+        function handleManualUpload(e) {
+            e.preventDefault();
+            const wlId = document.getElementById('upload-wl-id').value;
+            const caption = document.getElementById('upload-caption').value.trim();
+            const date = document.getElementById('upload-date').value || new Date().toISOString().split('T')[0];
+            const files = document.getElementById('upload-files').files;
+            if (!files.length) return;
+
+            Array.from(files).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (evt) => {
+                    state.media.unshift({
+                        id: 'm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+                        wishlistId: wlId,
+                        type: file.type.startsWith('video/') ? 'video' : 'image',
+                        dataUrl: evt.target.result,
+                        caption: caption || file.name.split('.')[0],
+                        date
+                    });
+                    saveMedia();
+                    renderCurrentTab();
+                };
+                reader.readAsDataURL(file);
+            });
+            closeModal('modal-upload-media');
+            showToast(`${files.length} kenangan disimpan ♥`);
+        }
+
+        function deleteMedia(id) {
+            state.media = state.media.filter(m => m.id !== id);
+            saveMedia();
+            closeModal('modal-lightbox');
+            renderCurrentTab();
+            showToast('Kenangan dihapus', 'trash-2');
+        }
+
+        function openLightbox(id) {
+            const item = state.media.find(m => m.id === id);
+            if (!item) return;
+            const wl = state.wishlists.find(w => w.id === item.wishlistId);
+            document.getElementById('lightbox-wl-tag').textContent = wl ? `♥ ${wl.title}` : '♥ Momen Random Bareng';
+            document.getElementById('lightbox-content').innerHTML = item.type === 'video'
+                ? `<video src="${item.dataUrl}" controls autoplay class="max-h-[65vh] max-w-full rounded-2xl"></video>`
+                : `<img src="${item.dataUrl}" class="max-h-[65vh] max-w-full rounded-2xl object-contain">`;
+            document.getElementById('lightbox-caption').textContent = item.caption || 'Momen spesial Ali & Miwa';
+            document.getElementById('lightbox-date').textContent = formatDateID(item.date);
+            document.getElementById('lightbox-delete-btn').onclick = () => deleteMedia(item.id);
+            openModal('modal-lightbox');
+        }
+
+        // ==========================================
+        // TAB 3: KAMERA ("MOMEN SEKARANG")
+        // ==========================================
+        function renderKameraTab(container) {
+            const filters = [
+                { id: 'normal', label: 'Natural' },
+                { id: 'sunset', label: 'Warm Sunset' },
+                { id: 'blush', label: 'Soft Blush' },
+                { id: 'vintage', label: 'Vintage Film' },
+                { id: 'bw', label: 'Classic B&W' },
+            ];
+
+            container.innerHTML = `
+                <div class="animate-fade-in">
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <h2 class="font-serif italic text-2xl font-bold text-plum">Momen Sekarang</h2>
+                            <p class="text-xs text-plumLight">Jepret dengan cap Polaroid romantis</p>
+                        </div>
+                        <button onclick="toggleCameraFacing()" class="glass-card p-2.5 rounded-full text-burgundy hover:bg-white transition-colors" title="Ganti Kamera">
+                            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- Auto-Link Dropdown -->
+                    <div class="mb-3">
+                        <select onchange="state.linkedWishlistId = this.value" class="w-full bg-white/90 border border-roseAccent/25 rounded-2xl px-3.5 py-2.5 text-xs font-semibold text-plum focus:outline-none focus:border-roseAccent shadow-xs">
+                            <option value="random" ${state.linkedWishlistId === 'random' ? 'selected' : ''}>♥ Momen Random Bareng</option>
+                            ${state.wishlists.map(w => `<option value="${w.id}" ${state.linkedWishlistId === w.id ? 'selected' : ''}>♥ ${w.title}</option>`).join('')}
+                        </select>
+                    </div>
+
+                    <!-- Viewfinder -->
+                    <div class="relative rounded-[28px] overflow-hidden bg-plum aspect-[3/4] shadow-xl border-4 border-white mb-3 flex items-center justify-center">
+                        <video id="camera-video" autoplay playsinline muted class="w-full h-full object-cover filter-${state.cameraFilter}"></video>
+
+                        <div id="camera-fallback" class="hidden absolute inset-0 bg-gradient-to-br from-champagne to-blushBg flex flex-col items-center justify-center p-6 text-center">
+                            <div class="w-14 h-14 rounded-full bg-white/80 flex items-center justify-center text-roseAccent mb-3 shadow-sm">
+                                <i data-lucide="camera" class="w-7 h-7"></i>
+                            </div>
+                            <p class="text-sm font-bold text-plum mb-1">Kamera Browser Tidak Aktif</p>
+                            <p class="text-xs text-plumLight mb-4">Tetap bisa ambil / pilih foto dari HP dengan filter & cap Polaroid!</p>
+                            <label class="bg-gradient-to-r from-roseAccent to-burgundy text-white px-5 py-2.5 rounded-2xl text-xs font-bold cursor-pointer shadow-md">
+                                Ambil / Pilih Foto dari HP
+                                <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleCameraFallbackFile(event)">
+                            </label>
+                        </div>
+
+                        <!-- Live Polaroid Watermark Preview -->
+                        <div id="polaroid-badge" class="${state.polaroidOverlay ? '' : 'hidden'} absolute bottom-3.5 left-3.5 right-3.5 bg-white/88 backdrop-blur-md rounded-2xl px-3.5 py-2 flex items-center justify-between text-[11px] text-plum shadow-md border border-roseAccent/15">
+                            <span class="font-serif italic font-bold text-burgundy">Ali ♥ Miwa</span>
+                            <span class="font-medium text-plumLight text-[10px]">${formatDateID(new Date().toISOString())}</span>
+                        </div>
+                    </div>
+
+                    <!-- Live Filter Pills -->
+                    <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-3">
+                        ${filters.map(f => `
+                            <button onclick="setCameraFilter('${f.id}')" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all ${state.cameraFilter === f.id ? 'bg-roseAccent text-white shadow-sm' : 'bg-white/80 text-plumLight border border-roseAccent/15'}">
+                                ${f.label}
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <!-- Shutter Bar -->
+                    <div class="flex items-center justify-between px-5">
+                        <button onclick="togglePolaroidOverlay()" class="flex flex-col items-center gap-1 text-[10px] font-bold ${state.polaroidOverlay ? 'text-burgundy' : 'text-plumLight/50'}">
+                            <div class="w-10 h-10 rounded-full glass-card flex items-center justify-center">
+                                <i data-lucide="frame" class="w-4 h-4"></i>
+                            </div>
+                            Cap Polaroid
+                        </button>
+
+                        <button onclick="captureCameraPhoto()" class="w-16 h-16 rounded-full bg-white border-4 border-roseSoft shadow-lg shadow-roseAccent/30 flex items-center justify-center active:scale-90 transition-transform">
+                            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-roseAccent to-burgundy flex items-center justify-center text-white">
+                                <i data-lucide="heart" class="w-5 h-5 fill-white"></i>
+                            </div>
+                        </button>
+
+                        <label class="flex flex-col items-center gap-1 text-[10px] font-bold text-plumLight cursor-pointer">
+                            <div class="w-10 h-10 rounded-full glass-card flex items-center justify-center text-burgundy">
+                                <i data-lucide="image-plus" class="w-4 h-4"></i>
+                            </div>
+                            Dari HP
+                            <input type="file" accept="image/*" class="hidden" onchange="handleCameraFallbackFile(event)">
+                        </label>
+                    </div>
+                </div>
+            `;
+            startLiveCamera('camera-video', 'camera-fallback');
+        }
+
+        async function startLiveCamera(videoId, fallbackId) {
+            const video = document.getElementById(videoId);
+            const fallback = document.getElementById(fallbackId);
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                if (fallback) fallback.classList.remove('hidden');
+                return;
+            }
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: state.facingMode },
+                    audio: false
+                });
+                if (videoId === 'camera-video') state.cameraStream = stream;
+                else state.pbStream = stream;
+                if (video) video.srcObject = stream;
+                if (fallback) fallback.classList.add('hidden');
+            } catch (err) {
+                if (fallback) fallback.classList.remove('hidden');
+            }
+        }
+
+        function toggleCameraFacing() {
+            state.facingMode = state.facingMode === 'user' ? 'environment' : 'user';
+            stopAllStreams();
+            startLiveCamera('camera-video', 'camera-fallback');
+        }
+
+        function setCameraFilter(f) {
+            state.cameraFilter = f;
+            const video = document.getElementById('camera-video');
+            if (video) video.className = `w-full h-full object-cover filter-${f}`;
+            renderCurrentTab();
+        }
+
+        function togglePolaroidOverlay() {
+            state.polaroidOverlay = !state.polaroidOverlay;
+            renderCurrentTab();
+        }
+
+        function processImageToPolaroid(sourceEl, srcW, srcH) {
+            const canvas = document.getElementById('helper-canvas');
+            const ctx = canvas.getContext('2d');
+            const targetW = 900;
+            const targetH = Math.round((srcH / srcW) * targetW);
+            const pad = state.polaroidOverlay ? 40 : 0;
+            const footerH = state.polaroidOverlay ? 145 : 0;
+
+            canvas.width = targetW + pad * 2;
+            canvas.height = targetH + pad + footerH;
+
+            if (state.polaroidOverlay) {
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+
+            ctx.save();
+            ctx.filter = getCanvasFilterStr(state.cameraFilter);
+            ctx.drawImage(sourceEl, pad, pad, targetW, targetH);
+            ctx.restore();
+
+            if (state.polaroidOverlay) {
+                const wl = state.wishlists.find(x => x.id === state.linkedWishlistId);
+                ctx.fillStyle = '#9E3B52';
+                ctx.font = 'italic bold 42px "Playfair Display", Georgia, serif';
+                ctx.fillText('Ali ♥ Miwa', pad, targetH + pad + 68);
+
+                ctx.fillStyle = '#7A545B';
+                ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
+                const label = `${formatDateID(new Date().toISOString())} • ${wl ? wl.title : 'Momen Random Bareng'}`;
+                ctx.fillText(label.slice(0, 48), pad, targetH + pad + 110);
+            }
+            return canvas.toDataURL('image/jpeg', 0.9);
+        }
+
+        function captureCameraPhoto() {
+            const video = document.getElementById('camera-video');
+            if (!video || !video.videoWidth) {
+                showToast('Gunakan tombol "Dari HP" jika kamera tidak aktif');
+                return;
+            }
+            triggerFlash();
+            state.lastCapturedDataUrl = processImageToPolaroid(video, video.videoWidth, video.videoHeight);
+            document.getElementById('camera-captured-img').src = state.lastCapturedDataUrl;
+            document.getElementById('camera-caption-input').value = '';
+            openModal('modal-camera-preview');
+        }
+
+        function handleCameraFallbackFile(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (evt) => {
+                const img = new Image();
+                img.onload = () => {
+                    state.lastCapturedDataUrl = processImageToPolaroid(img, img.width, img.height);
+                    document.getElementById('camera-captured-img').src = state.lastCapturedDataUrl;
+                    document.getElementById('camera-caption-input').value = '';
+                    openModal('modal-camera-preview');
+                };
+                img.src = evt.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function saveCapturedPhoto() {
+            if (!state.lastCapturedDataUrl) return;
+            state.media.unshift({
+                id: 'm-' + Date.now(),
+                wishlistId: state.linkedWishlistId,
+                type: 'image',
+                dataUrl: state.lastCapturedDataUrl,
+                caption: document.getElementById('camera-caption-input').value.trim() || 'Momen manis bareng Miwa ♥',
+                date: new Date().toISOString().split('T')[0]
+            });
+            saveMedia();
+            closeModal('modal-camera-preview');
+            showToast('Tersimpan di Album Kenangan ♥');
+        }
+
+        // ==========================================
+        // TAB 4: PHOTOBOOTH ("SELF-BOOTH BERDUA")
+        // ==========================================
+        function getPbSlotCount() {
+            return state.pbLayout === '1x3' ? 3 : 4;
+        }
+
+        function renderPhotoboothTab(container) {
+            const totalSlots = getPbSlotCount();
+            const isComplete = state.pbShots.length >= totalSlots && state.pbFinalDataUrl;
+
+            container.innerHTML = `
+                <div class="animate-fade-in">
+                    <div class="mb-3">
+                        <h2 class="font-serif italic text-2xl font-bold text-plum">Self-Booth Berdua</h2>
+                        <p class="text-xs text-plumLight">Buat foto strip romantis dengan efek & bingkai spesial</p>
+                    </div>
+
+                    ${!isComplete ? `
+                        <!-- Live Preview -->
+                        <div class="relative rounded-[26px] overflow-hidden bg-plum aspect-[4/3] shadow-xl border-4 border-white mb-3">
+                            <video id="pb-video" autoplay playsinline muted class="w-full h-full object-cover filter-${state.pbFilter}"></video>
+                            <div id="pb-fallback" class="hidden absolute inset-0 bg-gradient-to-br from-champagne to-blushBg flex flex-col items-center justify-center p-4 text-center">
+                                <p class="text-xs font-bold text-plum mb-2">Kamera tidak aktif. Upload foto manual ke slot:</p>
+                                <label class="bg-gradient-to-r from-roseAccent to-burgundy text-white px-4 py-2 rounded-xl text-xs font-bold cursor-pointer shadow-sm">
+                                    Pilih Foto (${state.pbShots.length}/${totalSlots})
+                                    <input type="file" accept="image/*" class="hidden" onchange="handlePbManualFile(event)">
+                                </label>
+                            </div>
+                            <!-- Countdown -->
+                            <div id="pb-countdown" class="hidden absolute inset-0 bg-plum/45 backdrop-blur-xs flex items-center justify-center">
+                                <span id="pb-countdown-num" class="text-white font-serif italic text-7xl font-bold drop-shadow-lg">3</span>
+                            </div>
+                            <div class="absolute top-3 left-3 bg-plum/65 backdrop-blur-sm text-white text-[11px] font-bold px-3 py-1 rounded-full">
+                                Pose ${state.pbShots.length}/${totalSlots}
+                            </div>
+                        </div>
+
+                        <!-- Studio Controls -->
+                        <div class="glass-card rounded-3xl p-3.5 space-y-3 mb-4">
+                            <div>
+                                <p class="text-[10px] font-bold uppercase tracking-wider text-plumLight mb-1.5">Layout Strip</p>
+                                <div class="grid grid-cols-3 gap-2">
+                                    ${['1x3', '1x4', '2x2'].map(l => `
+                                        <button onclick="setPbOption('pbLayout', '${l}')" class="py-1.5 rounded-xl text-xs font-bold border transition-all ${state.pbLayout === l ? 'bg-plum text-champagne border-plum' : 'bg-white/80 text-plumLight border-roseAccent/15'}">${l === '2x2' ? '2x2 Grid' : l + ' Strip'}</button>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <div>
+                                <p class="text-[10px] font-bold uppercase tracking-wider text-plumLight mb-1.5">Tema Bingkai Romantis</p>
+                                <div class="flex gap-2 overflow-x-auto no-scrollbar">
+                                    ${[
+                                        { id: 'blush', label: 'Blush Rose' },
+                                        { id: 'newspaper', label: 'Memory Times' },
+                                        { id: 'scrapbook', label: 'Warm Scrapbook' },
+                                        { id: 'midnight', label: 'Midnight Romance' }
+                                    ].map(t => `
+                                        <button onclick="setPbOption('pbTheme', '${t.id}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${state.pbTheme === t.id ? 'bg-roseAccent text-white border-roseAccent' : 'bg-white/80 text-plumLight border-roseAccent/15'}">${t.label}</button>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <div>
+                                <p class="text-[10px] font-bold uppercase tracking-wider text-plumLight mb-1.5">Efek & Filter</p>
+                                <div class="flex gap-2 overflow-x-auto no-scrollbar">
+                                    ${[
+                                        { id: 'normal', label: 'Normal' },
+                                        { id: 'sunset', label: 'Warm Glow' },
+                                        { id: 'blush', label: 'Rosy Dream' },
+                                        { id: 'vintage', label: 'Vintage Film' },
+                                        { id: 'bw', label: 'Noir B&W' }
+                                    ].map(f => `
+                                        <button onclick="setPbOption('pbFilter', '${f.id}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${state.pbFilter === f.id ? 'bg-warmGold text-white border-warmGold' : 'bg-white/80 text-plumLight border-roseAccent/15'}">${f.label}</button>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between pt-1 border-t border-roseAccent/10">
+                                <span class="text-xs font-semibold text-plum">Cap "Ali ♥ Miwa" & Tanggal</span>
+                                <button onclick="setPbOption('pbStamp', ${!state.pbStamp})" class="w-11 h-6 rounded-full transition-colors p-0.5 ${state.pbStamp ? 'bg-roseAccent' : 'bg-plumLight/30'}">
+                                    <div class="w-5 h-5 rounded-full bg-white shadow transition-transform ${state.pbStamp ? 'translate-x-5' : 'translate-x-0'}"></div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Start Sequence -->
+                        <div class="flex gap-2.5">
+                            <button onclick="startPbSequence()" class="flex-1 bg-gradient-to-r from-roseAccent to-burgundy text-white py-3.5 rounded-2xl text-xs font-bold shadow-lg shadow-roseAccent/25 flex items-center justify-center gap-2">
+                                <i data-lucide="camera" class="w-4 h-4"></i>
+                                Mulai Foto (Timer 3 Detik)
+                            </button>
+                            <label class="glass-card text-burgundy px-4 py-3.5 rounded-2xl text-xs font-bold flex items-center justify-center cursor-pointer" title="Upload Manual">
+                                <i data-lucide="upload" class="w-4 h-4"></i>
+                                <input type="file" accept="image/*" class="hidden" onchange="handlePbManualFile(event)">
+                            </label>
+                        </div>
+                    ` : `
+                        <!-- Final Strip Showcase -->
+                        <div class="glass-card rounded-3xl p-4 text-center mb-4">
+                            <img src="${state.pbFinalDataUrl}" class="mx-auto rounded-lg shadow-[0_18px_40px_-10px_rgba(59,35,40,0.3)] max-h-[54vh] object-contain">
+                        </div>
+                        <div class="space-y-2.5">
+                            <button onclick="downloadPbStrip()" class="w-full bg-gradient-to-r from-roseAccent to-burgundy text-white py-3.5 rounded-2xl text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-roseAccent/25">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                                Download Strip PNG
+                            </button>
+                            <div class="flex gap-2.5">
+                                <button onclick="savePbToGallery()" class="flex-1 bg-plum text-champagne py-2.5 rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5">
+                                    <i data-lucide="heart" class="w-3.5 h-3.5 fill-roseSoft text-roseSoft"></i>
+                                    Simpan ke Galeri
+                                </button>
+                                <button onclick="resetPhotobooth()" class="flex-1 bg-blushBg text-burgundy py-2.5 rounded-2xl text-xs font-bold">
+                                    Foto Ulang
+                                </button>
+                            </div>
+                        </div>
+                    `}
+                </div>
+            `;
+
+            if (!isComplete) startLiveCamera('pb-video', 'pb-fallback');
+        }
+
+        function setPbOption(key, value) {
+            state[key] = value;
+            if (key === 'pbLayout') state.pbShots = [];
+            renderCurrentTab();
+        }
+
+        async function startPbSequence() {
+            if (state.pbIsCounting) return;
+            const video = document.getElementById('pb-video');
+            if (!video || !video.videoWidth) {
+                showToast('Kamera belum siap, coba upload foto manual ya');
+                return;
+            }
+            state.pbIsCounting = true;
+            state.pbShots = [];
+            const total = getPbSlotCount();
+            const overlay = document.getElementById('pb-countdown');
+            const numEl = document.getElementById('pb-countdown-num');
+
+            for (let i = 0; i < total; i++) {
+                overlay.classList.remove('hidden');
+                for (let s = 3; s >= 1; s--) {
+                    numEl.textContent = s;
+                    await new Promise(r => setTimeout(r, 850));
+                }
+                overlay.classList.add('hidden');
+                triggerFlash();
+                capturePbFrame(video);
+                await new Promise(r => setTimeout(r, 380));
+            }
+            state.pbIsCounting = false;
+            generatePhotoboothStrip();
+        }
+
+        function capturePbFrame(video) {
+            const c = document.createElement('canvas');
+            c.width = 640;
+            c.height = 480;
+            const ctx = c.getContext('2d');
+            ctx.filter = getCanvasFilterStr(state.pbFilter);
+            ctx.drawImage(video, 0, 0, c.width, c.height);
+            state.pbShots.push(c.toDataURL('image/jpeg', 0.92));
+        }
+
+        function handlePbManualFile(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (evt) => {
+                const img = new Image();
+                img.onload = () => {
+                    const c = document.createElement('canvas');
+                    c.width = 640;
+                    c.height = 480;
+                    const ctx = c.getContext('2d');
+                    ctx.filter = getCanvasFilterStr(state.pbFilter);
+                    ctx.drawImage(img, 0, 0, 640, 480);
+                    state.pbShots.push(c.toDataURL('image/jpeg', 0.92));
+                    if (state.pbShots.length >= getPbSlotCount()) generatePhotoboothStrip();
+                    else renderCurrentTab();
+                };
+                img.src = evt.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function generatePhotoboothStrip() {
+            const themes = {
+                blush: { bg1: '#FFF0F3', bg2: '#FCE1E7', text: '#9E3B52', sub: '#C85A72', accent: '#E07A8F' },
+                newspaper: { bg1: '#F5EFE6', bg2: '#EDE4D6', text: '#2B1F22', sub: '#6E585D', accent: '#2B1F22' },
+                scrapbook: { bg1: '#FDF8F5', bg2: '#F6EDE4', text: '#3B2328', sub: '#B08463', accent: '#D4A373' },
+                midnight: { bg1: '#2D171E', bg2: '#46212C', text: '#FDF8F5', sub: '#D4A373', accent: '#D4A373' }
+            };
+            const t = themes[state.pbTheme] || themes.blush;
+            const isGrid = state.pbLayout === '2x2';
+            const total = getPbSlotCount();
+
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            const pad = 36;
+            const gap = 20;
+            const imgW = 540;
+            const imgH = 405;
+            const headerH = state.pbTheme === 'newspaper' ? 92 : 28;
+            const footerH = state.pbStamp ? 128 : 42;
+
+            canvas.width = isGrid ? (pad * 2 + imgW * 2 + gap) : (pad * 2 + imgW);
+            canvas.height = isGrid
+                ? (headerH + pad + imgH * 2 + gap + footerH)
+                : (headerH + pad + imgH * total + gap * (total - 1) + footerH);
+
+            // Gradient background
+            const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            grad.addColorStop(0, t.bg1);
+            grad.addColorStop(1, t.bg2);
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            if (state.pbTheme === 'newspaper') {
+                ctx.fillStyle = t.text;
+                ctx.font = 'bold 36px "Playfair Display", Georgia, serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('THE MIWA MEMORY TIMES', canvas.width / 2, 58);
+                ctx.fillRect(pad, 74, canvas.width - pad * 2, 3);
+            }
+
+            let loaded = 0;
+            state.pbShots.forEach((src, i) => {
+                const img = new Image();
+                img.onload = () => {
+                    const x = isGrid ? (pad + (i % 2) * (imgW + gap)) : pad;
+                    const y = isGrid ? (headerH + pad + Math.floor(i / 2) * (imgH + gap)) : (headerH + pad + i * (imgH + gap));
+                    ctx.drawImage(img, x, y, imgW, imgH);
+                    loaded++;
+                    if (loaded === state.pbShots.length) {
+                        if (state.pbStamp) {
+                            ctx.fillStyle = t.text;
+                            ctx.textAlign = 'center';
+                            ctx.font = 'italic bold 38px "Playfair Display", Georgia, serif';
+                            ctx.fillText('Ali ♥ Miwa', canvas.width / 2, canvas.height - 66);
+
+                            ctx.fillStyle = t.sub;
+                            ctx.font = '600 18px "Plus Jakarta Sans", sans-serif';
+                            ctx.fillText(`✦ Our Little Times • ${formatDateID(new Date().toISOString())} ✦`, canvas.width / 2, canvas.height - 32);
+                        }
+                        state.pbFinalDataUrl = canvas.toDataURL('image/png');
+                        stopAllStreams();
+                        renderCurrentTab();
+                    }
+                };
+                img.src = src;
+            });
+        }
+
+        function downloadPbStrip() {
+            if (!state.pbFinalDataUrl) return;
+            const a = document.createElement('a');
+            a.href = state.pbFinalDataUrl;
+            a.download = `ali-miwa-booth-${Date.now()}.png`;
+            a.click();
+            showToast('Strip PNG berhasil didownload ♥');
+        }
+
+        function savePbToGallery() {
+            if (!state.pbFinalDataUrl) return;
+            state.media.unshift({
+                id: 'pb-' + Date.now(),
+                wishlistId: state.wishlists[0]?.id || 'random',
+                type: 'image',
+                dataUrl: state.pbFinalDataUrl,
+                caption: 'Sesi Self-Booth romantis bareng ♥',
+                date: new Date().toISOString().split('T')[0]
+            });
+            saveMedia();
+            showToast('Strip tersimpan di Album Kenangan ♥');
+        }
+
+        function resetPhotobooth() {
+            state.pbShots = [];
+            state.pbFinalDataUrl = null;
+            renderCurrentTab();
+        }
+
+        // ==========================================
+        // PWA DYNAMIC ICON, MANIFEST & INSTALL LOGIC
+        // ==========================================
+        function generatePwaAssets() {
+            try {
+                // Draw crisp 512x512 romantic 'M ♥ A' blush-rose app icon
+                const canvas = document.createElement('canvas');
+                canvas.width = 512;
+                canvas.height = 512;
+                const ctx = canvas.getContext('2d');
+
+                const grad = ctx.createLinearGradient(0, 0, 512, 512);
+                grad.addColorStop(0, '#FCE7EB');
+                grad.addColorStop(0.55, '#E8B4BC');
+                grad.addColorStop(1, '#C85A72');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, 512, 512);
+
+                // Inner subtle frame
+                ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+                ctx.lineWidth = 10;
+                ctx.strokeRect(28, 28, 456, 456);
+
+                // Center Heart & Initials
+                ctx.fillStyle = '#FFFFFF';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.font = 'italic bold 132px "Playfair Display", Georgia, serif';
+                ctx.fillText('M ♥ A', 256, 238);
+
+                ctx.font = '600 32px "Plus Jakarta Sans", sans-serif';
+                ctx.fillStyle = 'rgba(255,255,255,0.92)';
+                ctx.fillText('OUR LITTLE TIMES', 256, 336);
+
+                const iconUrl = canvas.toDataURL('image/png');
+                state.appIconDataUrl = iconUrl;
+
+                // Preview inside modal
+                const preview = document.getElementById('pwa-icon-preview');
+                if (preview) preview.src = iconUrl;
+
+                // Inject Apple Touch Icon
+                let appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
+                if (!appleIcon) {
+                    appleIcon = document.createElement('link');
+                    appleIcon.rel = 'apple-touch-icon';
+                    document.head.appendChild(appleIcon);
+                }
+                appleIcon.href = iconUrl;
+
+                // Inject Standard Favicon
+                let favicon = document.querySelector('link[rel="icon"]');
+                if (!favicon) {
+                    favicon = document.createElement('link');
+                    favicon.rel = 'icon';
+                    favicon.type = 'image/png';
+                    document.head.appendChild(favicon);
+                }
+                favicon.href = iconUrl;
+
+                // Inject Dynamic Web App Manifest
+                const manifest = {
+                    name: 'Miwa & Ali — Our Little Times',
+                    short_name: 'Miwa & Ali',
+                    description: 'Wishlist, Album Kenangan Polaroid, Kamera, dan Self-Booth Berdua',
+                    start_url: '.',
+                    display: 'standalone',
+                    background_color: '#FDF8F5',
+                    theme_color: '#E8B4BC',
+                    icons: [
+                        { src: iconUrl, sizes: '192x192', type: 'image/png' },
+                        { src: iconUrl, sizes: '512x512', type: 'image/png' }
+                    ]
+                };
+                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const manifestUrl = URL.createObjectURL(manifestBlob);
+                let manifestLink = document.querySelector('link[rel="manifest"]');
+                if (!manifestLink) {
+                    manifestLink = document.createElement('link');
+                    manifestLink.rel = 'manifest';
+                    document.head.appendChild(manifestLink);
+                }
+                manifestLink.href = manifestUrl;
+            } catch (e) {
+                console.warn('PWA asset generation skipped:', e);
+            }
+        }
+
+        function openInstallModal() {
+            const btn = document.getElementById('btn-native-install');
+            if (btn) {
+                if (state.deferredPrompt) btn.classList.remove('hidden');
+                else btn.classList.add('hidden');
+            }
+            openModal('modal-install-pwa');
+            lucide.createIcons();
+        }
+
+        function dismissInstallBanner() {
+            state.pwaBannerDismissed = true;
+            renderCurrentTab();
+        }
+
+        async function triggerNativeInstall() {
+            if (!state.deferredPrompt) {
+                showToast('Ikuti panduan manual di bawah ya ♥', 'info');
+                return;
+            }
+            state.deferredPrompt.prompt();
+            const choice = await state.deferredPrompt.userChoice;
+            if (choice && choice.outcome === 'accepted') {
+                showToast('Yeay! Miwa & Ali terpasang di HP ♥', 'sparkles');
+                state.pwaBannerDismissed = true;
+                closeModal('modal-install-pwa');
+                renderCurrentTab();
+            }
+            state.deferredPrompt = null;
+        }
+
+        function downloadStandaloneHTML() {
+            const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'miwa-ali-app.html';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast('File miwa-ali-app.html berhasil diunduh ♥', 'download');
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            state.deferredPrompt = e;
+            const btn = document.getElementById('btn-native-install');
+            if (btn) btn.classList.remove('hidden');
+        });
+
+        window.addEventListener('appinstalled', () => {
+            state.deferredPrompt = null;
+            state.pwaBannerDismissed = true;
+            showToast('Aplikasi Miwa & Ali berhasil terpasang! ♥', 'sparkles');
+        });
+
+        // ==========================================
+        // BOOTSTRAP
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            generatePwaAssets();
+            switchTab('wishlist');
+        });
+    </script>
+</body>
+</html>
