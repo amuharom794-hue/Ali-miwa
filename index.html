@@ -502,6 +502,11 @@
             pbIsCounting: false,
             pbFinalDataUrl: null,
             pbStream: null,
+            pbEditorMode: 'draw',
+            pbEditorColor: '#C85A72',
+            pbEditorSticker: '💖',
+            pbEditorUndo: [],
+            pbEditorDrawing: false,
             // PWA Install
             deferredPrompt: null,
             pwaBannerDismissed: false,
@@ -1302,7 +1307,29 @@
                     ` : `
                         <!-- Final Strip Showcase -->
                         <div class="glass-card rounded-3xl p-4 text-center mb-4">
-                            <img src="${state.pbFinalDataUrl}" class="mx-auto rounded-lg shadow-[0_18px_40px_-10px_rgba(59,35,40,0.3)] max-h-[54vh] object-contain">
+                            <canvas id="pb-editor-canvas" class="block mx-auto rounded-lg shadow-[0_18px_40px_-10px_rgba(59,35,40,0.3)] max-h-[54vh] max-w-full w-auto h-auto touch-none"></canvas>
+                            <div class="mt-4 text-left space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-xs font-bold text-plum">Hias strip kamu ✨</p>
+                                        <p id="pb-editor-hint" class="text-[10px] text-plumLight">Pilih warna, lalu coret langsung di foto</p>
+                                    </div>
+                                    <button onclick="undoPbEditor()" class="bg-white border border-roseAccent/15 text-burgundy px-3 py-2 rounded-xl text-[10px] font-bold">↶ Undo</button>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button id="pb-editor-draw-mode" onclick="setPbEditorMode('draw')" class="bg-roseAccent text-white px-3 py-2 rounded-xl text-[10px] font-bold">✏️ Coret</button>
+                                    <span class="text-[10px] text-plumLight">Warna:</span>
+                                    ${['#C85A72', '#D4A373', '#7A8F6A', '#6D79A8', '#3B2328', '#FFFFFF'].map(color => `
+                                        <button data-pb-color="${color}" onclick="setPbEditorColor('${color}')" aria-label="Pilih warna ${color}" class="w-6 h-6 rounded-full border-2 ${state.pbEditorColor === color ? 'border-plum scale-110' : 'border-white'} shadow-sm" style="background:${color}"></button>
+                                    `).join('')}
+                                </div>
+                                <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                                    ${['💖', '✨', '🌸', '🎀', '⭐', '🧸', '💕'].map(sticker => `
+                                        <button data-pb-sticker="${sticker}" onclick="setPbEditorSticker('${sticker}')" aria-label="Pilih stiker ${sticker}" class="shrink-0 w-10 h-10 rounded-xl bg-white border border-roseAccent/15 text-xl hover:bg-blushBg transition-colors">${sticker}</button>
+                                    `).join('')}
+                                </div>
+                                <p class="text-[10px] text-plumLight">Pilih stiker, lalu ketuk posisi yang kamu suka di strip.</p>
+                            </div>
                         </div>
                         <div class="space-y-2.5">
                             <button onclick="downloadPbStrip()" class="w-full bg-gradient-to-r from-roseAccent to-burgundy text-white py-3.5 rounded-2xl text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-roseAccent/25">
@@ -1323,7 +1350,8 @@
                 </div>
             `;
 
-            if (!isComplete) startLiveCamera('pb-video', 'pb-fallback');
+            if (isComplete) initPbEditor();
+            else startLiveCamera('pb-video', 'pb-fallback');
         }
 
         function setPbOption(key, value) {
@@ -1362,8 +1390,9 @@
 
         function capturePbFrame(video) {
             const c = document.createElement('canvas');
-            c.width = 640;
-            c.height = 480;
+            const scale = Math.min(1, 1200 / Math.max(video.videoWidth, video.videoHeight));
+            c.width = Math.round(video.videoWidth * scale);
+            c.height = Math.round(video.videoHeight * scale);
             const ctx = c.getContext('2d');
             ctx.filter = getCanvasFilterStr(state.pbFilter);
             ctx.drawImage(video, 0, 0, c.width, c.height);
@@ -1378,11 +1407,12 @@
                 const img = new Image();
                 img.onload = () => {
                     const c = document.createElement('canvas');
-                    c.width = 640;
-                    c.height = 480;
+                    const scale = Math.min(1, 1200 / Math.max(img.naturalWidth, img.naturalHeight));
+                    c.width = Math.round(img.naturalWidth * scale);
+                    c.height = Math.round(img.naturalHeight * scale);
                     const ctx = c.getContext('2d');
                     ctx.filter = getCanvasFilterStr(state.pbFilter);
-                    ctx.drawImage(img, 0, 0, 640, 480);
+                    ctx.drawImage(img, 0, 0, c.width, c.height);
                     state.pbShots.push(c.toDataURL('image/jpeg', 0.92));
                     if (state.pbShots.length >= getPbSlotCount()) generatePhotoboothStrip();
                     else renderCurrentTab();
@@ -1438,7 +1468,10 @@
                 img.onload = () => {
                     const x = isGrid ? (pad + (i % 2) * (imgW + gap)) : pad;
                     const y = isGrid ? (headerH + pad + Math.floor(i / 2) * (imgH + gap)) : (headerH + pad + i * (imgH + gap));
-                    ctx.drawImage(img, x, y, imgW, imgH);
+                    const scale = Math.min(imgW / img.naturalWidth, imgH / img.naturalHeight);
+                    const drawW = img.naturalWidth * scale;
+                    const drawH = img.naturalHeight * scale;
+                    ctx.drawImage(img, x + (imgW - drawW) / 2, y + (imgH - drawH) / 2, drawW, drawH);
                     loaded++;
                     if (loaded === state.pbShots.length) {
                         if (state.pbStamp) {
@@ -1458,6 +1491,122 @@
                 };
                 img.src = src;
             });
+        }
+
+        function initPbEditor() {
+            const canvas = document.getElementById('pb-editor-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const image = new Image();
+            image.onload = () => {
+                canvas.width = image.naturalWidth;
+                canvas.height = image.naturalHeight;
+                ctx.drawImage(image, 0, 0);
+                state.pbEditorUndo = [];
+                canvas.onpointerdown = (event) => {
+                    event.preventDefault();
+                    const rect = canvas.getBoundingClientRect();
+                    const x = (event.clientX - rect.left) * canvas.width / rect.width;
+                    const y = (event.clientY - rect.top) * canvas.height / rect.height;
+                    if (state.pbEditorMode === 'sticker') {
+                        savePbEditorUndo();
+                        ctx.save();
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.font = `${Math.max(32, canvas.width * 0.09)}px serif`;
+                        ctx.fillText(state.pbEditorSticker, x, y);
+                        ctx.restore();
+                        commitPbEditor();
+                        return;
+                    }
+                    savePbEditorUndo();
+                    state.pbEditorDrawing = true;
+                    if (event.isTrusted) canvas.setPointerCapture(event.pointerId);
+                    ctx.beginPath();
+                    ctx.moveTo(x, y);
+                    ctx.strokeStyle = state.pbEditorColor;
+                    ctx.lineWidth = Math.max(4, canvas.width * 0.012);
+                    ctx.lineCap = 'round';
+                    ctx.lineJoin = 'round';
+                };
+                canvas.onpointermove = (event) => {
+                    if (!state.pbEditorDrawing) return;
+                    const rect = canvas.getBoundingClientRect();
+                    const x = (event.clientX - rect.left) * canvas.width / rect.width;
+                    const y = (event.clientY - rect.top) * canvas.height / rect.height;
+                    ctx.lineTo(x, y);
+                    ctx.stroke();
+                };
+                const finishStroke = () => {
+                    if (!state.pbEditorDrawing) return;
+                    state.pbEditorDrawing = false;
+                    commitPbEditor();
+                };
+                canvas.onpointerup = finishStroke;
+                canvas.onpointercancel = finishStroke;
+            };
+            image.onerror = () => showToast('Strip tidak bisa dibuka untuk diedit', 'alert-circle');
+            image.src = state.pbFinalDataUrl;
+        }
+
+        function savePbEditorUndo() {
+            const canvas = document.getElementById('pb-editor-canvas');
+            if (!canvas) return;
+            state.pbEditorUndo.push(canvas.toDataURL('image/png'));
+            if (state.pbEditorUndo.length > 12) state.pbEditorUndo.shift();
+        }
+
+        function commitPbEditor() {
+            const canvas = document.getElementById('pb-editor-canvas');
+            if (canvas) state.pbFinalDataUrl = canvas.toDataURL('image/png');
+        }
+
+        function setPbEditorMode(mode) {
+            state.pbEditorMode = mode;
+            const drawButton = document.getElementById('pb-editor-draw-mode');
+            const hint = document.getElementById('pb-editor-hint');
+            if (drawButton) {
+                drawButton.className = mode === 'draw'
+                    ? 'bg-roseAccent text-white px-3 py-2 rounded-xl text-[10px] font-bold'
+                    : 'bg-white text-burgundy px-3 py-2 rounded-xl text-[10px] font-bold border border-roseAccent/15';
+            }
+            if (hint) hint.textContent = mode === 'draw'
+                ? 'Pilih warna, lalu coret langsung di foto'
+                : 'Ketuk strip untuk menempelkan stiker lucu';
+        }
+
+        function setPbEditorColor(color) {
+            state.pbEditorColor = color;
+            document.querySelectorAll('[data-pb-color]').forEach(button => {
+                button.className = `w-6 h-6 rounded-full border-2 ${button.dataset.pbColor === color ? 'border-plum scale-110' : 'border-white'} shadow-sm`;
+            });
+            setPbEditorMode('draw');
+        }
+
+        function setPbEditorSticker(sticker) {
+            state.pbEditorSticker = sticker;
+            document.querySelectorAll('[data-pb-sticker]').forEach(button => {
+                button.classList.toggle('ring-2', button.dataset.pbSticker === sticker);
+                button.classList.toggle('ring-roseAccent', button.dataset.pbSticker === sticker);
+            });
+            setPbEditorMode('sticker');
+        }
+
+        function undoPbEditor() {
+            const canvas = document.getElementById('pb-editor-canvas');
+            const previous = state.pbEditorUndo.pop();
+            if (!canvas || !previous) {
+                showToast('Belum ada coretan untuk dibatalkan', 'undo');
+                return;
+            }
+            const image = new Image();
+            image.onload = () => {
+                const ctx = canvas.getContext('2d');
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(image, 0, 0);
+                commitPbEditor();
+            };
+            image.src = previous;
         }
 
         function downloadPbStrip() {
